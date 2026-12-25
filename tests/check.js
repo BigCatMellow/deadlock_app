@@ -125,7 +125,8 @@ const server = http.createServer((q, r) => {
     await p.tap('Edit team'); await fits(p, at + 'pick team');
     await p.locator('[role=dialog] [title*=" · "]').first().click(); assert.equal((await p.saved()).allies.length, 2); await p.tap('Done');
     await fits(p, at + 'Team of two');
-    await p.locator('[title*=" · "]').first().click(); await p.tap('Undo'); assert.equal((await p.saved()).allies.length, 2);
+    await p.locator('[title*=" · "]').first().click(); assert.equal((await p.saved()).allies.length, 3); assert.equal(await p.locator('[role=status]').count(), 0, 'no pop-up');
+    await p.locator('[title^="Remove "]').last().click(); assert.equal((await p.saved()).allies.length, 2);
     for (let i = 2; i < 6; i++) await p.locator('[title*=" · "]').first().click();
     assert.equal(await p.locator('[title*=" · "]').count(), 0, 'a full team gets no suggestions'); await fits(p, at + 'Team full');
     await p.tap('More'); await fits(p, at + 'more'); await p.tap('Compare heroes'); await fits(p, at + 'compare'); await close();

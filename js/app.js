@@ -569,7 +569,10 @@ class App extends View.Component {
     }));
     v.allies = [0, 1, 2, 3, 4, 5].map((i) =>
       s.allies[i]
-        ? this.card(s.allies[i], { mark: s.allies[i] === s.hero ? 'You' : null })
+        ? this.card(
+            s.allies[i],
+            s.allies[i] === s.hero ? { mark: 'You' } : { remove: () => this.setState({ allies: s.allies.filter((x) => x !== s.allies[i]) }) },
+          )
         : { name: 'Add', dark: '#201f1d', he: '-9999px 0', nm: '-9999px 0', ring: '2px #6d6759', o: 1, mark: '+', go: v.pickAllies },
     );
     const tips = (top ? top.type === 'pick' && top.who === 'allies' : v.isTeam) ? this.suggest() : [];
@@ -582,7 +585,10 @@ class App extends View.Component {
         short: this.short(h),
         hd: this.card(id).hd,
         edge: this.shade(h.c, 0.8),
-        add: () => (top ? this.setState(change) : (this.say(h.name + ' added to your team', { hd: this.card(id).hd }, change), Show.voice(id))),
+        add: () => {
+          this.setState(change);
+          if (!top) Show.voice(id);
+        },
       };
     });
     v.hasTips = !!tips.length;
