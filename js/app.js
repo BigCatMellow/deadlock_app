@@ -438,19 +438,13 @@ class App extends View.Component {
           wt: 'Add enemy',
           open: () => this.push({ type: 'pick', who: 'foes' }),
         };
-      const h = this.he(id),
-        w = h.vs.watch[0] || ['', ''],
-        k = Math.max(
-          0,
-          h.ab.findIndex((a) => a.id === w[0]),
-        );
+      const h = this.he(id);
       return {
         ...this.card(id),
         short: this.short(h),
         edge: this.shade(h.c, 0.8),
-        wn: (h.ab[k] || {}).n,
-        wt: w[1],
-        wp: this.ap(id, k),
+        wt: h.vs.plan,
+        wn: h.vs.peak,
         open: () => this.push({ type: 'hero', id, view: 'vs' }),
       };
     });
@@ -662,6 +656,11 @@ class App extends View.Component {
         })),
         cur: { ups: a.up.map((x, i) => ({ t: 'T' + (i + 1), x })), pairs: (a.with || []).map(([x, gain]) => ({ ...this.tile(x), gain })) },
         plan: h.vs.plan,
+        deep: [
+          { n: 'When', x: h.vs.when },
+          { n: 'They want', x: h.vs.want },
+          { n: 'Your chance', x: h.vs.open },
+        ],
         watch: h.vs.watch.map((w) => {
           const i = h.ab.findIndex((x) => x.id === w[0]);
           return { n: (h.ab[i] || {}).n, x: w[1], p: this.ap(id, i) };

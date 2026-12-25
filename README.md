@@ -24,7 +24,17 @@ It remembers your match in this browser. Right-click an item to add or remove it
 | `data/data.js` | Heroes, items, builds and counters, taken from the full site on 2026-12-25 |
 | `art/` | Picture sheets, one figure and one scene per hero |
 | `audio/`, `data/voices.js` | Title music, one voice recording per hero, and where each line starts |
+| `tools/hero_strength.py` | Prints the match data behind the "When" advice; run it after a balance patch |
 | `tests/check.js` | Plays a match, then checks that every screen fits |
+
+## Advice against each hero
+
+The *Against* tab says when a hero is strong, what they want and when you have a chance (`vs` in `data/data.js`).
+Written 2026-12-25 from three things: 30 days of matches from deadlock-api.com with both teams averaging Emissary or higher
+(win rate by match length, soul lead in lane, kills, farm), ability cooldowns and ranges, and published guides
+([Mobalytics](https://mobalytics.gg/deadlock/tier-list/expert), [esports.gg](https://esports.gg/guides/deadlock/deadlock-tier-list/),
+[Dot Esports](https://dotesports.com/deadlock/guides/deadlock-character-tier-list), [Counterlock](https://getcounterlock.com/counter/silver/)).
+Cooldowns are the starting ones; upgrades and items shorten them.
 
 There is no build step. Run the check with `npm i --no-save playwright && node tests/check.js`.
 
