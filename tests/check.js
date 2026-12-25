@@ -115,7 +115,28 @@ const server = http.createServer((q, r) => {
   }
 
   // Every screen, at full height, with browser bars, and in a wide window
-  await Promise.all([[1080, 1920], [1080, 1740], [1080, 1640], [1920, 1080]].map(async ([w, h]) => {
+  const close = async (p) => { while (await p.locator('[role=dialog]').count()) await p.keyboard.press('Escape'); };
+  // Compare: every hero fits on the left (how to play) and on the right (how to beat).
+  const compare = async () => {
+    const p = await open(1080, 1640);
+    await p.tap('Wraith'); await p.tap('Haze'); await p.tap('Done');
+    const heroes = await p.evaluate(() => DLDATA.heroes.map((x) => x.name));
+    await p.tap('More'); await p.tap('Compare heroes');
+    for (const [i, a] of heroes.entries()) {
+      const b = heroes[(i + 1) % heroes.length];
+      for (const [k, n] of [a, b].entries()) { await p.locator('[aria-label^="Change "]').nth(k).click(); await p.tap(n); }
+      assert.deepEqual(await p.locator('[aria-label^="Change "]').evaluateAll((x) => x.map((e) => e.ariaLabel)), ['Change ' + a, 'Change ' + b]);
+      await fits(p, `compare item ${a} ${b}`);
+    }
+    await close(p);
+    // Opened from an enemy or from your own page, you are always on the left.
+    for (const n of ['Haze', 'Wraith']) {
+      await p.tap('Heroes'); await p.locator('.app > div').first().getByRole('button', { name: n, exact: true }).click(); await p.tap('Compare');
+      assert.deepEqual(await p.locator('[aria-label^="Change "]').evaluateAll((x) => x.map((e) => e.ariaLabel)), ['Change Wraith', 'Change Haze']); await close(p);
+    }
+    await p.context().close();
+  };
+  await Promise.all([compare(), ...[[1080, 1920], [1080, 1740], [1080, 1640], [1920, 1080]].map(async ([w, h]) => {
     const p = await open(w, h), at = `${w}x${h} `, close = () => p.keyboard.press('Escape');
     await p.tap('Wraith');
     for (const n of ['Haze', 'Seven', 'Ivy', 'Abrams', 'Lash', 'Vindicta']) await p.tap(n);
@@ -130,7 +151,8 @@ const server = http.createServer((q, r) => {
     await p.locator('[title^="Remove "]').last().click(); assert.equal((await p.saved()).allies.length, 2);
     for (let i = 2; i < 6; i++) await p.locator('[title*=" · "]').first().click();
     assert.equal(await p.locator('[title*=" · "]').count(), 0, 'a full team gets no suggestions'); await fits(p, at + 'Team full');
-    await p.tap('More'); await fits(p, at + 'more'); await p.tap('Compare heroes'); await fits(p, at + 'compare'); await close();
+    await p.tap('More'); await fits(p, at + 'more'); await p.tap('Compare heroes'); await fits(p, at + 'compare');
+    assert.deepEqual(await p.locator('.half .tag').allTextContents(), ['How to play', 'How to beat']); await close();
     await p.tap('More'); await p.tap('Settings'); await fits(p, at + 'settings'); await close();
     await p.tap('Heroes'); await p.tap('Filter'); await fits(p, at + 'filter'); await close();
     const heroes = await p.evaluate(() => DLDATA.heroes.map((x) => x.name));
@@ -151,7 +173,7 @@ const server = http.createServer((q, r) => {
     }
     for (const n of ['Resist damage', 'Stop healing', 'Move / escape', 'Remove debuffs', 'Control enemies', 'Stay alive', 'More damage', 'Kill tanks']) { await p.tap(n); await fits(p, at + n.replace(/\W+/g, ' ')); await close(); }
     await p.context().close();
-  }));
+  })]);
   await browser.close(); server.close();
   if (problems.length) { console.log([...new Set(problems)].join('\n')); process.exit(1); }
   console.log('All good');

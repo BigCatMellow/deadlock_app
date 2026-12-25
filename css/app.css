@@ -48,6 +48,22 @@ a{color:#f1e4c8}a:hover{color:#fff}
 .banner:is(:hover,:focus-visible)::before{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 50%,#000),color-mix(in srgb,var(--c) 40%,transparent) 50%,transparent 85%)}
 .banner:is(:hover,:focus-visible)::after{box-shadow:inset 0 0 0 4px var(--c)}
 
+/* Compare: how to play the hero on the left, how to beat the one on the right */
+.half{min-width:0;padding:4px 28px 28px 32px;display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(ellipse 120% 50% at 50% 100%,color-mix(in srgb,var(--c) 26%,transparent),transparent)}
+.half+.half{padding:4px 32px 28px 28px}
+.half .tag{align-self:flex-start;background:var(--c);color:var(--on);padding:5px 12px;font-size:20px;transform:rotate(-1.5deg)}
+.half .plan{font-size:33px;line-height:1.1;min-height:73px;color:#f1e4c8}
+.half .disc{flex:none;width:72px;height:72px;border-radius:50%;background:var(--c);display:flex;align-items:center;justify-content:center}
+.half .ab{flex:none;width:54px;height:54px}
+.half .disc .ab{filter:var(--icon)}
+.half .tip{display:flex;align-items:center;gap:16px;font-size:21px;line-height:1.18}
+.half .tip b,.half .say b{display:block;font-size:22px;color:var(--lite)}
+.half .say{font-size:22px;line-height:1.2}
+.half .say b{font-size:18px;margin-bottom:3px}
+.more{position:absolute;left:452px;bottom:48px;width:52px;height:52px;border-radius:50%;background:#f1e4c8}
+.more::before{content:"";position:absolute;left:18px;top:14px;width:12px;height:12px;border:solid #191918;border-width:0 4px 4px 0;transform:rotate(45deg)}
+.app button:hover>.more{background:#fff}
+
 /* Startup splash and hero introduction (js/show.js moves the parts) */
 .show{position:fixed;top:0;width:1080px;transform-origin:0 0;overflow:hidden;cursor:pointer;z-index:9;font-family:'Bahnschrift SemiCondensed',Bahnschrift,'Roboto Condensed','Arial Narrow',system-ui,sans-serif}
 .show i,.show img{position:absolute;display:block}

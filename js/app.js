@@ -332,6 +332,29 @@ class App extends View.Component {
     const h = this.he(id);
     return { ...this.card(id), c: h.c, on: this.ink(h.c), gt: h.gt, scene: this.art('scenes', id), fig: this.art('figures', id), dark: this.shade(h.c, 0.16) };
   }
+  // What to know when you face a hero: the Against tab and the right half of Compare.
+  beat(id) {
+    const h = this.he(id);
+    return {
+      plan: h.vs.plan,
+      deep: [
+        { n: 'When', x: h.vs.when },
+        { n: 'They want', x: h.vs.want },
+        { n: 'Your chance', x: h.vs.open },
+      ],
+      watch: h.vs.watch.map(([a, x]) => {
+        const i = h.ab.findIndex((o) => o.id === a);
+        return { n: (h.ab[i] || {}).n, x, p: this.ap(id, i) };
+      }),
+      ans: h.vs.items.map(([i, x]) => ({ ...this.tile(i), x })),
+    };
+  }
+  // Compare always has you on the left. Without a hero to face, it takes the first enemy.
+  versus(id) {
+    const s = this.state,
+      b = id && id !== s.hero ? id : s.foes[0] || (s.hero === 'paradox' ? 'haze' : 'paradox');
+    this.push({ type: 'cmp', a: s.hero, b });
+  }
   // Hero sheet: the whole figure stands in the space above the tabs. Wide, short figures sit higher so the name clears them.
   stand(h, sheet) {
     const body = Math.max(690, Math.min(760, Math.round(sheet * 0.4))),
@@ -539,7 +562,7 @@ class App extends View.Component {
     v.filterLabel = s.tag || 'Filter';
     v.filterCls = s.tag ? 'pri' : '';
     v.toggleFilter = () => this.setState({ menu: 'filter' });
-    v.openCompare = () => this.push({ type: 'cmp', a: s.hero, b: s.foes[0] || 'paradox' });
+    v.openCompare = () => this.versus();
     const COL = { Orange: ['Weapon', '#efa64a', '#5a3a12'], Green: ['Vitality', '#82c98a', '#1f4a2c'], Purple: ['Spirit', '#b495ed', '#41305f'] };
     v.colors = Object.keys(COL).map((c) => ({
       n: COL[c][0],
@@ -706,16 +729,7 @@ class App extends View.Component {
           sel: () => this.setState({ abil: i }),
         })),
         cur: { ups: a.up.map((x, i) => ({ t: 'T' + (i + 1), x })), pairs: (a.with || []).map(([x, gain]) => ({ ...this.tile(x), gain })) },
-        plan: h.vs.plan,
-        deep: [
-          { n: 'When', x: h.vs.when },
-          { n: 'They want', x: h.vs.want },
-          { n: 'Your chance', x: h.vs.open },
-        ],
-        watch: h.vs.watch.map((w) => {
-          const i = h.ab.findIndex((x) => x.id === w[0]);
-          return { n: (h.ab[i] || {}).n, x: w[1], p: this.ap(id, i) };
-        }),
+        ...this.beat(id),
         ans: h.vs.items.map(([i, x]) => ({
           ...this.tile(i),
           x,
@@ -752,7 +766,7 @@ class App extends View.Component {
                         : this.apply({ foes: [...s.foes, id], allies: s.allies.filter((x) => x !== id) }),
                 },
               ]),
-          { n: 'Compare', cls: '', go: () => this.push({ type: 'cmp', a: s.hero === id ? s.foes[0] || 'paradox' : s.hero, b: id }) },
+          { n: 'Compare', cls: '', go: () => this.versus(id) },
         ].filter(Boolean),
       };
     }
@@ -845,32 +859,26 @@ class App extends View.Component {
     if (T === 'cmp') {
       const A = this.he(top.a),
         Z = this.he(top.b),
-        fa = this.full(top.a),
-        fb = this.full(top.b);
-      Object.assign(sh, { cmp: true, h: 1500, title: 'Compare' });
+        tip = (id, [i, n, x]) => ({ n, x, p: this.ap(id, i) }),
+        all = A.play.tips,
+        firsts = all.filter((t, i) => all.findIndex((o) => o[0] === t[0]) === i),
+        extra = all.filter((t) => !firsts.includes(t)).slice(0, 2);
+      Object.assign(sh, { cmp: true, title: 'Compare' });
       v.C = {
-        ca: cream,
-        cb: cream,
-        fa: bl,
-        fb: bl,
-        sides: [
-          [top.a, A, fa, 'a'],
-          [top.b, Z, fb, 'b'],
-        ].map(([id, h, f, w]) => ({
-          ...f,
-          t: -Math.max(0, Math.min((h.y || 0) * 0.7 - 30, 290)),
+        body: 1010,
+        sides: ['a', 'b'].map((w) => ({
+          ...this.full(top[w]),
+          t: -Math.max(0, Math.min((this.he(top[w]).y || 0) * 0.7 - 30, 290)),
           flip: w === 'a' ? 'scaleX(-1)' : 'none',
           pick: () => this.push({ type: 'pick', who: w }),
         })),
-        rows: [
-          ['Gun', A.gun, Z.gun],
-          ['Magazine', A.mag, Z.mag],
-          ['Style', A.tags.join(' · '), Z.tags.join(' · ')],
-          ['Weapon', A.mix[0] + '%', Z.mix[0] + '%'],
-          ['Vitality', A.mix[1] + '%', Z.mix[1] + '%'],
-          ['Spirit', A.mix[2] + '%', Z.mix[2] + '%'],
-        ].map(([n, a, b]) => ({ n, a, b })),
-        abs: A.ab.map((x, i) => ({ an: x.n, ae: x.e, ap: this.ap(top.a, i), bn: (Z.ab[i] || {}).n, be: (Z.ab[i] || {}).e, bp: this.ap(top.b, i) })),
+        play: {
+          vars: this.theme(A),
+          plan: A.play.plan,
+          combo: A.play.combo.map(([i, n], j) => ({ n, p: this.ap(top.a, i), next: j > 0 })),
+          tips: all.filter((t) => firsts.includes(t) || extra.includes(t)).map((t) => tip(top.a, t)),
+        },
+        beat: { vars: this.theme(Z), ...this.beat(top.b) },
       };
     }
     if (T === 'search') {
