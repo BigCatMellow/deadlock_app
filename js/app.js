@@ -1,6 +1,6 @@
 // All app state and behaviour. renderVals() returns everything index.html shows.
 const SAVE = 'deadlock-app-1';
-const KEEP = ['tab', 'hero', 'pn', 'foes', 'allies', 'build', 'bought', 'why', 'hidden', 'color', 'still'];
+const KEEP = ['tab', 'hero', 'pn', 'foes', 'allies', 'build', 'bought', 'why', 'hidden', 'color', 'still', 'splash', 'intro', 'sound'];
 const FULL_SITE = 'https://bigcatmellow.github.io/deadlock/';
 
 class App extends View.Component {
@@ -39,6 +39,9 @@ class App extends View.Component {
       abil: 0,
       toast: null,
       still: false,
+      splash: true,
+      intro: true,
+      sound: true,
     };
   }
   load() {
@@ -93,6 +96,7 @@ class App extends View.Component {
     );
     document.addEventListener('fullscreenchange', (this.onFull = () => this.forceUpdate()));
     this.after({});
+    Show.splash();
   }
   componentWillUnmount() {
     removeEventListener('resize', this.onResize);
@@ -109,6 +113,8 @@ class App extends View.Component {
       old = (was.stack || [])[(was.stack || []).length - 1];
     this.save();
     document.documentElement.classList.toggle('still', s.still);
+    Show.set({ splash: s.splash, intro: s.intro, sound: s.sound, still: s.still });
+    if (top && top.type === 'cmp' && (!old || old.a !== top.a || old.b !== top.b)) Show.greet(top.a, top.b);
     if (top && top.type === 'search' && (!old || old.type !== 'search')) document.getElementById('q').select();
     // Fetch this match's big pictures early so sheets open instantly.
     if (s.foes !== was.foes)
@@ -128,6 +134,7 @@ class App extends View.Component {
   // Switching to a hero always resets the build, and moves you off the other team.
   play(id, pn) {
     const s = this.state;
+    if (id !== s.hero || s.stack.some((e) => e.first)) Show.meet(id);
     return {
       hero: id,
       pn,
@@ -264,7 +271,11 @@ class App extends View.Component {
       ring: '2px ' + this.shade(h.c, 0.8),
       o: 1,
       mark: null,
-      go: () => this.push({ type: 'hero', id, view: 'kit' }),
+      // Browsing to a hero plays their introduction. Enemies on Match and Team skip it: mid-match has to be instant.
+      go: () => {
+        this.push({ type: 'hero', id, view: 'kit' });
+        Show.meet(id);
+      },
       ...(o || {}),
     };
   }
@@ -274,7 +285,7 @@ class App extends View.Component {
   }
   // Hero sheet: the whole figure stands in the space above the tabs. Wide, short figures sit higher so the name clears them.
   stand(h, sheet) {
-    const body = Math.max(650, Math.min(740, Math.round(sheet * 0.39))),
+    const body = Math.max(690, Math.min(760, Math.round(sheet * 0.4))),
       room = sheet - body - 212,
       k = Math.min(1000 / h.fig[0], (room - 30) / h.fig[1]),
       fw = Math.round(h.fig[0] * k),
@@ -439,11 +450,13 @@ class App extends View.Component {
     );
     const go = (tab) => () => this.setState({ tab, stack: [], menu: null }),
       hd = (id) => (id ? this.pos(this.HI[id], 11, 4) : null);
+    // Heroes shows you; Team shows who else is in the match, or two stand-ins before anyone is picked.
+    const crew = [...s.allies, ...s.foes, 'dynamo', 'abrams', 'lash'].filter((x) => x !== s.hero);
     v.dock = [
       ['Match', 'match', { ui: this.up(15) }],
       ['Heroes', 'heroes', { h1: hd(s.hero) }],
       ['Items', 'items', { ui: this.up(12) }],
-      ['Team', 'team', { h1: hd(s.allies.find((x) => x !== s.hero) || s.hero), h2: hd(s.foes[0]) }],
+      ['Team', 'team', { h1: hd(crew[0]), h2: hd(crew[1]) }],
       ['More', 'more', { ui: this.up(16) }],
     ].map(([n, id, o]) => {
       const on = id === 'more' ? s.menu === 'more' : s.tab === id && s.menu !== 'more';
@@ -460,6 +473,7 @@ class App extends View.Component {
         go: id === 'more' ? () => this.setState({ menu: s.menu === 'more' ? null : 'more', stack: [] }) : go(id),
       };
     });
+    v.replay = () => Show.replay();
     v.closeMenu = () => this.setState({ menu: null });
     v.toggleMe = () => this.setState({ menu: 'me' });
     v.openSearch = () => this.push({ type: 'search' });
@@ -743,9 +757,15 @@ class App extends View.Component {
         : [];
     }
     if (T === 'settings') {
-      Object.assign(sh, { settings: true, title: 'Settings', h: 310 });
+      Object.assign(sh, { settings: true, title: 'Settings', h: 672 });
       const sw = (n, on, go) => ({ n, on: on ? 'true' : 'false', bg: on ? cream : '#6d6759', j: on ? 'flex-end' : 'flex-start', go });
-      v.S = [sw('Full screen', !!document.fullscreenElement, () => this.fullscreen()), sw('Reduce motion', s.still, () => this.setState({ still: !s.still }))];
+      v.S = [
+        sw('Full screen', !!document.fullscreenElement, () => this.fullscreen()),
+        sw('Startup splash', s.splash, () => this.setState({ splash: !s.splash })),
+        sw('Hero intros', s.intro, () => this.setState({ intro: !s.intro })),
+        sw('Voices and music', s.sound, () => this.setState({ sound: !s.sound })),
+        sw('Reduce motion', s.still, () => this.setState({ still: !s.still })),
+      ];
     }
     sh.label = sh.title || (sh.hero ? v.H.name : v.I.n);
     return v;

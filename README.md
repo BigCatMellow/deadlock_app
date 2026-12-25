@@ -18,17 +18,19 @@ It remembers your match in this browser. Right-click an item to add or remove it
 |---|---|
 | `index.html` | All the markup, as one template |
 | `js/app.js` | State, actions and every value the template shows |
+| `js/show.js` | Startup splash, hero introductions and voice lines |
 | `js/view.js` | Small template renderer on top of Preact |
 | `css/app.css` | Shared styles and picture sheets |
 | `data/data.js` | Heroes, items, builds and counters, taken from the full site on 2026-12-25 |
 | `art/` | Picture sheets, one figure and one scene per hero |
+| `audio/`, `data/voices.js` | Title music, one voice recording per hero, and where each line starts |
 | `tests/check.js` | Plays a match, then checks that every screen fits |
 
 There is no build step. Run the check with `npm i --no-save playwright && node tests/check.js`.
 
 ## Credits
 
-Not affiliated with or endorsed by Valve. Deadlock, its artwork, names and icons belong to Valve
+Not affiliated with or endorsed by Valve. Deadlock, its artwork, names, icons, voices and music belong to Valve
 and are used here for a noncommercial fan project. They are not covered by any licence from this repository.
 Hero and item data come from the full site, whose build data is from [deadlock-api.com](https://deadlock-api.com).
 Preact is MIT licensed and Roboto Condensed is under the SIL Open Font License; both licences are in `vendor/`.

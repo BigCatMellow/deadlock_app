@@ -3,7 +3,7 @@
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert');
 const root = path.join(__dirname, '..'), out = process.argv[2];
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
 const server = http.createServer((q, r) => {
   const f = path.join(root, decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/\/$/, '/index.html'));
   fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': TYPES[path.extname(f)] || 'text/plain' }); r.end(e ? '' : d); });
@@ -85,6 +85,29 @@ const server = http.createServer((q, r) => {
   await p.tap('Match menu'); await p.tap('New match');
   assert.equal((await p.saved()).foes.length, 0);
   await p.context().close();
+
+  // With motion on: the splash plays and ends by itself, a hero from Heroes gets an introduction, an enemy does not
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1080, height: 1790 } }), p = await ctx.newPage(), show = (k) => p.locator('.show.' + k);
+    p.on('pageerror', (e) => problems.push('error: ' + e.message));
+    p.on('response', (r) => r.status() >= 400 && problems.push('missing: ' + r.url()));
+    const snap = async (n) => { if (out) await p.screenshot({ path: path.join(out, n + '.png') }); };
+    const tap = (name) => p.getByRole('button', { name, exact: true }).last().click();
+    await p.goto(url);
+    await show('splash').waitFor(); await p.waitForTimeout(2300); await snap('show-splash');
+    await show('splash').waitFor({ state: 'detached', timeout: 6000 });
+    await tap('Vyper');
+    await show('intro').waitFor(); await p.waitForTimeout(1800); await snap('show-intro');
+    await show('intro').waitFor({ state: 'detached', timeout: 5000 });
+    await tap('Haze'); await tap('Done');
+    await p.locator('button', { hasText: 'Haze' }).first().click(); await p.waitForTimeout(700);
+    assert.equal(await show('intro').count(), 0, 'enemies open without an introduction');
+    await p.keyboard.press('Escape'); await tap('Heroes'); await tap('Haze');
+    await show('intro').waitFor(); await p.keyboard.press('Escape');
+    await show('intro').waitFor({ state: 'detached', timeout: 1000 });
+    assert.equal(await p.getByRole('dialog').count(), 1, 'Esc skips the introduction, not the sheet');
+    await ctx.close();
+  }
 
   // Every screen, at full height, with browser bars, and in a wide window
   await Promise.all([[1080, 1920], [1080, 1740], [1080, 1640], [1920, 1080]].map(async ([w, h]) => {
