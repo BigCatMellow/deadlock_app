@@ -38,6 +38,15 @@ Written 2026-12-25 from three things: 30 days of matches from deadlock-api.com w
 [Dot Esports](https://dotesports.com/deadlock/guides/deadlock-character-tier-list), [Counterlock](https://getcounterlock.com/counter/silver/)).
 Cooldowns are the starting ones; upgrades and items shorten them.
 
+## How to play each hero
+
+The *How to play* tab has a plan, a basic combo and eight tips per hero (`play` in `data/data.js`; the first number is the ability).
+Written 2026-12-25 from the abilities' text and numbers on deadlock-api.com, plus
+[deadlockitembuilder.com](https://deadlockitembuilder.com/how-to-play/wraith), and for Wraith
+[deadlockpatchnotes.com](https://www.deadlockpatchnotes.com/heroes/wraith),
+[guides-factory.com](https://guides-factory.com/guides/deadlock-wraith-guide) and [Mobalytics](https://mobalytics.gg/deadlock/wraith-guide).
+Recheck the numbers after a balance patch.
+
 There is no build step. Run the check with `npm i --no-save playwright && node tests/check.js`.
 
 ## Credits

@@ -146,7 +146,10 @@ class App extends View.Component {
     return this.D.items[this.II[id]] || { n: '', s: [] };
   }
   he(id) {
-    return this.D.heroes[this.HI[id]] || this.D.heroes[0] || { ab: [], gt: [], builds: [], vs: { watch: [], items: [] }, tags: [], mix: [], c: '#888888' };
+    return (
+      this.D.heroes[this.HI[id]] ||
+      this.D.heroes[0] || { ab: [], gt: [], builds: [], vs: { watch: [], items: [] }, play: { combo: [], tips: [] }, tags: [], mix: [], c: '#888888' }
+    );
   }
   pos(i, c, r) {
     return ((i % c) * 100) / (c - 1) + '% ' + (Math.floor(i / c) * 100) / (r - 1) + '%';
@@ -709,7 +712,13 @@ class App extends View.Component {
       v.H = {
         ...f,
         ...this.stand(h, s.fit.sheet),
-        tabs: [tab('Abilities', 'kit'), ...(mine ? [] : [tab('Against ' + h.name, 'vs')]), tab('Builds', 'builds')],
+        tabs: [tab('Abilities', 'kit'), tab('How to play', 'play'), ...(mine ? [] : [tab('Against', 'vs')]), tab('Builds', 'builds')],
+        isPlay: top.view === 'play',
+        how: {
+          plan: h.play.plan,
+          combo: h.play.combo.map(([i, n], j) => ({ n, p: this.ap(id, i), next: j > 0 })),
+          tips: h.play.tips.map(([i, n, x]) => ({ n, x, p: this.ap(id, i) })),
+        },
         isKit: top.view === 'kit',
         isVs: top.view === 'vs',
         isBuilds: top.view === 'builds',
