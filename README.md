@@ -25,6 +25,7 @@ It remembers your match in this browser. Right-click an item to add or remove it
 | `art/` | Picture sheets, one figure and one scene per hero |
 | `audio/`, `data/voices.js` | Title music, one voice recording per hero, and where each line starts |
 | `tools/hero_strength.py` | Prints the match data behind the "When" advice; run it after a balance patch |
+| `tools/item_icons.py` | Rebuilds the item picture sheet from the full site and restores the true colours |
 | `tests/check.js` | Plays a match, then checks that every screen fits |
 
 ## Advice against each hero
