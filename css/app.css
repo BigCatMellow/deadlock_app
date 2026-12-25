@@ -23,6 +23,19 @@ a{color:#f1e4c8}a:hover{color:#fff}
 .still .up,.still .pop{animation:none}.still .tile:hover{transform:none}
 @media (prefers-reduced-motion:reduce){.up,.pop{animation:none}.app .tile:hover{transform:none}}
 
+/* Hero colour theme: --c hero colour, --on ink on it, --lite the colour as readable text, --icon filter for icons on it */
+.app .hue{background:var(--c);color:var(--on);border-color:var(--c)}
+.app .hue:hover{background:color-mix(in srgb,var(--c) 86%,#fff)}
+.app .themed{--edge:color-mix(in srgb,var(--c) 45%,#3a3833);background:repeating-radial-gradient(circle at 50% 100%,transparent 0 118px,rgba(255,255,255,.022) 119px 120px),radial-gradient(ellipse 110% 46% at 50% 100%,color-mix(in srgb,var(--c) 34%,transparent),transparent),#191918!important}
+.app .themed .btn:not(.hue):not(.pri){border-color:var(--edge)}
+.app .themed .pri{background:var(--c);color:var(--on);border-color:var(--c)}
+.app .themed .pri:hover{background:color-mix(in srgb,var(--c) 86%,#fff)}
+.app .themed .tab{transform:rotate(-.5deg)}.app .themed .tab:nth-child(even){transform:rotate(.5deg)}
+.app .abil .box{border:5px solid var(--edge);background:radial-gradient(#37322a,#1a1917 75%)}
+.app .abil:hover .box{border-color:var(--c)}
+.app .abil[aria-pressed=true] .box{border-color:var(--c);background:var(--c)}
+.app .abil[aria-pressed=true] .ab{filter:var(--icon)}
+
 /* Startup splash and hero introduction (js/show.js moves the parts) */
 .show{position:fixed;top:0;width:1080px;transform-origin:0 0;overflow:hidden;cursor:pointer;z-index:9;font-family:'Bahnschrift SemiCondensed',Bahnschrift,'Roboto Condensed','Arial Narrow',system-ui,sans-serif}
 .show i,.show img{position:absolute;display:block}

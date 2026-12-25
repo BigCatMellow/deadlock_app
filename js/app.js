@@ -185,6 +185,19 @@ class App extends View.Component {
     const [r, g, b] = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
     return r * 0.299 + g * 0.587 + b * 0.114 > 118 ? '#141413' : '#ffffff';
   }
+  // The hero's colour, lightened until it reads as text on the dark sheet.
+  lite(c) {
+    const lum = (v) =>
+      v.map((x) => ((x /= 255) <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)).reduce((n, x, i) => n + x * [0.2126, 0.7152, 0.0722][i], 0);
+    let v = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+    while (lum(v) < 0.24) v = v.map((x) => x + (255 - x) * 0.08);
+    return 'rgb(' + v.map(Math.round).join(',') + ')';
+  }
+  // Colour theme as CSS variables; css/app.css (.themed, .hue) uses them.
+  theme(h) {
+    const on = this.ink(h.c);
+    return `--c:${h.c};--on:${on};--lite:${this.lite(h.c)};--icon:${on === '#ffffff' ? 'brightness(0) invert(1)' : 'brightness(0)'}`;
+  }
   say(x, o, change) {
     const s = this.state,
       snap = { hero: s.hero, pn: s.pn, foes: s.foes, allies: s.allies, build: s.build, bought: s.bought, why: s.why, hidden: s.hidden };
@@ -395,6 +408,7 @@ class App extends View.Component {
       mh = this.he(s.hero);
     v.me = {
       ...m,
+      vars: this.theme(mh),
       off: -Math.max(0, Math.min((mh.y || 0) - 90, 440)),
       open: () => this.push({ type: 'hero', id: s.hero, view: 'kit' }),
       ab: mh.ab.map((a, k) => ({
@@ -627,10 +641,10 @@ class App extends View.Component {
         foe = s.foes.includes(id),
         k = Math.min(s.abil, 3),
         a = h.ab[k] || { up: [], with: [] };
-      Object.assign(sh, { hero: true, c: h.c });
+      Object.assign(sh, { hero: true, c: h.c, cls: 'themed', vars: this.theme(h) });
       const tab = (n, view) => {
         const on = top.view === view;
-        return { n, go: () => this.edit({ view }), bg: on ? h.c : '#2b2926', fg: on ? f.on : cream, edge: on ? h.c : '#6d6759' };
+        return { n, go: () => this.edit({ view }), cls: on ? 'hue' : '' };
       };
       v.H = {
         ...f,
@@ -645,10 +659,6 @@ class App extends View.Component {
           on: i === k ? 'true' : 'false',
           p: this.ap(id, i),
           sel: () => this.setState({ abil: i }),
-          bg: i === k ? cream : '#25231f',
-          fg: i === k ? '#191918' : cream,
-          edge: i === k ? cream : '#6d6759',
-          f: i === k ? bl : 'none',
         })),
         cur: { ups: a.up.map((x, i) => ({ t: 'T' + (i + 1), x })), pairs: (a.with || []).map(([x, gain]) => ({ ...this.tile(x), gain })) },
         plan: h.vs.plan,
