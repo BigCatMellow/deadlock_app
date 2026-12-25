@@ -1,0 +1,366 @@
+# hero | tags that answer it | which ability | verb | what to do about it | what the owner should do when the enemy has that answer
+abrams|hold|shoulder-charge|stops|Use it when he lines up his charge.|Charge from around a corner, not across open ground.
+abrams|slow|shoulder-charge|answers|Use it early. A slowed Abrams has trouble reaching you.|Charge before you get slowed.
+abrams|cut|siphon-life|weakens|Use it once the drain starts.|Start the drain after the heal cut runs out.
+abrams|push,pull,away|siphon-life|breaks|Move him over 8 m away and the drain does nothing.|Let them use it first, then start the drain.
+abrams|flee,dodge|seismic-impact|avoids|Use it when he leaps. He is slow to come down.|Leap after they have used it.
+abrams|blind|shoulder-charge|spoils|He can't line up a charge at people he can't see.|Drain whoever is next to you until it passes.
+abrams|melt|infernal-resilience|beats|His healing can't keep up if you focus him.|Don't stand in it. Go in, drain, get out.
+abrams|poke|infernal-resilience|outlasts|Hit him from far away, before he can drain you.|Stay in cover until you can charge.
+abrams|block,soak,weak|siphon-life|softens|Use it as he reaches you.|Bait it out, then commit.
+abrams|stun,sleep,late|siphon-life|answers|Use it when he runs in, then walk out of the drain.|Expect it right after your charge.
+apollo|hold|flawless-advance|spoils|Catch him as the lunges start.|Lunge after it is used, not into it.
+apollo|slow|flawless-advance|answers|Use it as the lunges start.|Lunge out of it, to the side.
+apollo|dodge,flee|itani-lo-sahn|avoids|He charges for 1.5 s. Use it just before the slash.|Hold the slash until they have used it.
+apollo|stun,late,sleep|riposte|answers|Wait for his 0.8 s Riposte to end first.|Save Riposte for this and you get a free counter.
+apollo|soak|itani-lo-sahn|softens|He hits far harder under half health. Stay above it.|Break it first, then use your ultimate.
+apollo|melt|riposte|works around|Stop shooting while he deflects, then go again.|Riposte sends bullets back. Use it when they start.
+apollo|poke|flawless-advance|outranges|Keep hitting from outside his lunges.|Close in from the side.
+apollo|push,pull,away|flawless-advance|interrupts|Send him away while he still has lunges left.|Keep one lunge to get back in.
+apollo|area,weak,reach,block,gunproof|flawless-advance|answers|Use it when he lunges in close.|Lunge past it, not into it.
+baba|stun,away|feed-the-birds|ends|She stands there for over 6 s. Hold it for that.|Don't channel until it has been used.
+baba|late|feed-the-birds|ends|Start it as soon as she throws bread. She channels for 6.5 s.|Finish the channel around a corner from them.
+baba|pull,push|feed-the-birds|spoils|Move her and the bread misses your team.|Channel from where they can't get to you.
+baba|dodge,soak|feed-the-birds|softens|The hit comes at the end. Save it for that.|Put your bread on someone else.
+baba|flee|feed-the-birds|leaves|Get out early. More bread means a longer hex.|Start when it is on cooldown.
+baba|reach|feed-the-birds|punishes|Get beside her while she channels.|Keep Long Legs ready in case they get close.
+baba|melt|granny-long-legs|beats|Shoot her: Threadsap feeds on spirit, not on guns.|Kick them away before it adds up.
+baba|poke,area,block|threadsap|outplays|Fight from the side. The thread follows her aim.|Bend the thread around their cover.
+bebop|stun,away|hyper-beam|ends|He beams for up to 11 s. Hold it for that.|Beam only after you have seen it used.
+bebop|late|hyper-beam|ends|Start it when he starts to beam. He is easy to find.|Beam from up high, far from them.
+bebop|dodge|sticky-bomb|avoids|The bomb goes off after 3.5 s. Time it.|Bomb them after it is used.
+bebop|wall|hyper-beam|blocks|Put it between you before he beams.|Walk around it before you beam.
+bebop|flee|grapple-arm|answers|Hooked? Use it before the uppercut lands.|Hook someone who has already used their escape.
+bebop|reach|hyper-beam|punishes|Get behind him while he beams. He turns slowly.|Beam with a wall behind you.
+bebop|soak|sticky-bomb|softens|Use it with the bomb already on you.|Stick the bomb after it runs out.
+bebop|push,pull|hyper-beam|spoils|Move him while he beams and it hits nobody.|Keep your distance while you beam.
+bebop|poke,melt,hold,area|grapple-arm|punishes|Go after a missed hook. He has nothing else ready.|Keep uppercut until the hook lands.
+billy|flee,dodge|chain-gang|avoids|Use it before the chain lands. Chained means no movement abilities.|Chain them after they have used it.
+billy|wall|chain-gang|breaks|Lose his line of sight and the chain snaps.|Chain in the open, away from cover.
+billy|cut|blasted|weakens|Use it when he starts punching.|Get your hits in after it runs out.
+billy|push,pull,away|blasted|spoils|He needs to punch you. Keep him out of reach.|Keep Rising Ram to get back in.
+billy|stun,sleep,late|chain-gang|answers|Use it as he walks in, before he chains your team.|Chain first, from around a corner.
+billy|hold,slow|rising-ram|spoils|Use it early, so he can't line up the charge.|Ram before they slow you.
+billy|poke|blasted|outlasts|Every hit from range is one he can't return.|Use cover to get close.
+billy|melt|blasted|beats|Start early. He gets harder to kill as he punches.|Punch wounded targets, not the one melting you.
+billy|area,soak,weak,reach|bashdown|outlasts|Use it after his slam, while he waits for it again.|Hold the slam until they commit.
+calico|hold,silence|return-to-shadows|stops|Land it before she vanishes and she can't run.|Vanish early, before it lands.
+calico|stun,sleep|leaping-slash|catches|Use it right after she dashes in.|Dash in once it is used.
+calico|flee,dodge|return-to-shadows|avoids|Save it for her second hit, 3 s after she vanishes.|Your second hit comes in 3 s. Follow them.
+calico|area|return-to-shadows|punishes|Put it where she lands. She comes back after 3 s.|Move away from it before you reappear.
+calico|poke|ava|stops|One hit slows the cat down again.|Stay out of sight as the cat.
+calico|push,pull,away|leaping-slash|spoils|Move her before the slash. No hit means no healing.|Slash the moment you land.
+calico|melt|return-to-shadows|punishes|Start when she comes back. Then she has no exit.|Leave with the ultimate, don't start with it.
+calico|soak,block,weak,slow,late,reach|gloom-bombs|answers|Use it when the bombs are on you.|Wait until it ends, then bomb.
+celeste|reach|dazzling-trick|beats|Go in when her shield is gone. She has little health.|Keep the shield for when they jump you.
+celeste|stun,pull,hold,sleep|dazzling-trick|punishes|Use it once the shield is down. Then she dies fast.|Put the shield up before they get in range.
+celeste|air|radiant-daggers|stops|Use it while she floats above you. That is where she pokes from.|Stay high and far until it is used.
+celeste|dodge|radiant-daggers|avoids|The light lands after 1.4 s. Use it then.|Throw the second one after they use it.
+celeste|flee|shining-wonder|avoids|Go away from your team, so the orb has nowhere to bounce.|Send the orb where people stand together.
+celeste|poke|dazzling-trick|outlasts|Don't break the shield up close. Hit her from over 14 m.|Shield up, then get closer to them.
+celeste|melt|dazzling-trick|works around|Wait 4 s for the shield to end, then shoot.|Get behind a wall when the shield ends.
+celeste|soak,block,area,push,slow,late,away,weak|light-eater|answers|Marked? Use it, then back off until the mark ends.|Mark them again once it ends.
+deadman-danny|air|chimera-mk1|catches|Hit him in the air and his dive is wasted.|Dive from behind a building, not in plain view.
+deadman-danny|stun|chimera-mk1|punishes|Use it when he lands. The jetpack has to cool down.|Land away from it.
+deadman-danny|flee,dodge|chimera-mk1|avoids|Use it as he dives. If he hits nobody, he stuns himself.|Dive only after they use it.
+deadman-danny|slow,hold|chimera-mk1|spoils|Slows work on his jetpack too.|Fly before they can slow you.
+deadman-danny|poke|chimera-mk1|punishes|He is an easy target while he flies.|Land behind cover.
+deadman-danny|soak|close-the-deal|softens|He hurts most under half health. Stay above it.|Grab them after it runs out.
+deadman-danny|push,away,late,sleep|close-the-deal|stops|Use it when he comes within 10 m.|Come down on top of them, not in front.
+deadman-danny|melt,area,reach|chimera-mk1|punishes|Go at him when he lands. The jetpack needs to cool.|Keep Jettison Fuel to push off after landing.
+deadman-danny|block,weak,silence|strix-salvo|answers|Marked? Use it before his charged shot.|Wait for it to end, then use the mark.
+drifter|push,away,pull|stalker-s-mark|answers|He appears behind you. Turn around and use it.|Teleport after it has been used.
+drifter|stun,hold,sleep|stalker-s-mark|punishes|Marked? Hold it until he appears behind you.|Don't jump to someone who is waiting for you.
+drifter|flee|eternal-night|avoids|Use it to reach your team when it gets dark.|Darken them after it is used.
+drifter|area|stalker-s-mark|punishes|Put it at your own feet when you are marked.|Hit them, then step out of it.
+drifter|soak|stalker-s-mark|softens|Use it while you bleed.|Mark them again after it ends.
+drifter|weak,block|eternal-night|answers|Use it when he jumps in, then hold until help comes.|Bleed them from afar until it ends.
+drifter|melt,poke,reach|rend|beats|Hit him as he walks up. He needs to be within 8 m.|Never walk at them from the front.
+drifter|slow,late|rend|answers|Use it so he can't stay within 8 m of you.|Keep the teleport to catch up.
+dynamo|stun,away|singularity|ends|Stay out of the pull and use it on him.|Pull them in too, or wait until it is used.
+dynamo|dodge,flee|singularity|avoids|Use it the moment he jumps in. Inside, it's too late.|Pull right after they have used it.
+dynamo|push,pull|singularity|breaks|From outside the pull, move him off your team.|Pull where they can't see you.
+dynamo|cut|rejuvenating-aurora|weakens|Use it when he starts to heal.|Heal behind a wall.
+dynamo|late|singularity|ends|Tag him when he walks up. It goes off during the pull.|Tagged? Wait before you pull.
+dynamo|poke|rejuvenating-aurora|punishes|He stands and heals for 5 s. Aim there.|Heal out of their sight.
+dynamo|reach|quantum-entanglement|follows|Go after he teleports. He can't do it again for a bit.|Teleport away after they jump, not before.
+dynamo|area,melt|rejuvenating-aurora|beats|Hit the whole group while they stand still to heal.|Spread out before you heal.
+dynamo|block,soak,hold,slow,silence,weak|kinetic-pulse|answers|Use it when he walks in. Pulse comes before the pull.|Pulse first, so they waste it.
+graves|area|jar-of-dead|clears|One hit kills several Deadheads.|Throw the jar after it is used.
+graves|flee|grasping-hands|avoids|Use it to get past the line of hands.|Place the hands behind them.
+graves|reach|borrowed-decree|beats|Go straight for her before the ghouls gather.|Keep the hands to stop them.
+graves|poke|borrowed-decree|clears|Break the gravestones from far away.|Hide the stones around a corner.
+graves|push,pull,away|essence-theft|spoils|Move her away from her summons, then fight there.|Stay behind your summons.
+graves|stun,hold,sleep,late|essence-theft|answers|She steals more the longer she shoots. Stop her early.|Let the summons go first.
+graves|melt|borrowed-decree|beats|Ignore the ghouls and shoot her.|Put the ghouls between you.
+graves|slow,soak,weak,block,dodge,gunproof|jar-of-dead|answers|Use it to get out of reach of the Deadheads.|Save a second jar for when it ends.
+grey-talon|block,blind|charged-shot|answers|Use it to cross the open ground he is watching.|Move to a new angle.
+grey-talon|reach|rain-of-arrows|beats|Go in after he has jumped. Then he can't leave.|Save the jump for when they arrive.
+grey-talon|dodge|guided-owl|avoids|Use it just before the owl hits.|Send the owl at someone else.
+grey-talon|air|rain-of-arrows|catches|He glides slowly. That is the time to use it.|Jump behind a wall, out of their view.
+grey-talon|flee|spirit-snare|avoids|Leave before the trap arms.|Throw the trap where they will land.
+grey-talon|stun,hold,sleep,late,slow|rain-of-arrows|catches|Use it when he lands from his jump.|Land far away from them.
+grey-talon|soak|guided-owl|softens|Use it when you hear the owl.|Send the owl after it ends.
+grey-talon|poke,melt,area,push,weak,away|charged-shot|answers|Come from the side and use it while he charges.|Charge from behind cover.
+haze|stun,away|bullet-dance|ends|Don't open with it. Save it for the spin.|Wait until it is used, then dance.
+haze|block,gunproof|bullet-dance|weakens|Her ultimate is only bullets. Use it as she starts.|Wait for it to end, then dance.
+haze|flee,dodge|bullet-dance|avoids|Use it as she starts to spin. She only hits within 16 m.|Put them to sleep first, then dance.
+haze|push,pull|bullet-dance|spoils|She only hits within 16 m. Move her off your team.|Dance after it is used.
+haze|weak|bullet-dance|weakens|Use it as she starts. All of it is gun damage.|Dance once it has run out.
+haze|area|smoke-bomb|answers|Use it around you when she turns invisible close by.|Come from above or behind, never through it.
+haze|soak|sleep-dagger|softens|Use it as soon as you wake up.|Wait it out before you dance.
+haze|hold,late,slow,silence,sleep|smoke-bomb|catches|Use it when you see her, before she fades.|Fade before you get in range.
+haze|melt,poke,reach|fixation|beats|Hit first. She needs many bullets to get going.|Start with the dagger, never a fair duel.
+holliday|flee,dodge|spirit-lasso|avoids|She has to be within 20 m. Use it as she runs up.|Rope them after they use it.
+holliday|stun,pull,away|bounce-pad|punishes|Use it on her when the pad is gone.|Stand on your pad before the fight.
+holliday|reach|crackshot|beats|She wants to be far away. Get on top of her.|Put a barrel at your feet when they come.
+holliday|block,blind|crackshot|blocks|Use it so she can't aim at your head.|Move for a new angle.
+holliday|hold,sleep|bounce-pad|stops|Catch her before she jumps.|Jump early, before they are in range.
+holliday|soak|spirit-lasso|softens|Use it when she ropes you.|Rope them after it ends.
+holliday|push|spirit-lasso|breaks up|Move her while she drags your teammate to hers.|Rope someone else while they are near.
+holliday|poke,area,melt,slow,weak,late|powder-keg|answers|Make her leave her high spot with it.|Change spots after every shot.
+infernus|flee,dodge|concussive-combustion|avoids|He explodes after 3.25 s. Use it just before.|Press it late, after they use their way out.
+infernus|push,pull,away|concussive-combustion|stops|You can't interrupt him. Move him away instead.|Dash back in before you explode.
+infernus|soak|afterburn|softens|Use it once you are burning.|Keep shooting. The burn starts over.
+infernus|hold,slow|flame-dash|spoils|Slow him before he dashes. In the dash it does less.|Dash first. It resists slows.
+infernus|block,gunproof|afterburn|weakens|Fewer bullets, less burn. Use it early.|Light them up from another angle.
+infernus|stun,sleep,late|afterburn|interrupts|Use it early, before the burn builds.|Get the burn on before they get close.
+infernus|poke|afterburn|outranges|Hit him from far away. He needs long trades.|Dash up to them, don't trade from afar.
+infernus|melt,area,weak,reach|afterburn|beats|Do all your damage at once, then leave.|Stretch the fight out.
+ivy|air|air-drop|catches|Use it while she carries someone.|Take off behind a building.
+ivy|cut|kudzu-connection|weakens|Healing one heals both. Cut it on either of them.|Unlink from whoever has the heal cut.
+ivy|flee,dodge|stone-form|avoids|Use it as she drops. The stun reaches 6 m.|Drop on them after they use it.
+ivy|push,away|kudzu-connection|breaks|Split her from her partner.|Stay in sight of your partner.
+ivy|stun,hold,late,sleep|kudzu-connection|splits|Use it on her partner and she loses her help.|Link with someone who still has an escape.
+ivy|poke|air-drop|stops|A hit on her stops her taking off for a few seconds.|Take off from out of sight.
+ivy|melt|kudzu-connection|beats|Focus the partner, not Ivy. She turns to stone.|Turn to stone and let them waste it.
+ivy|area,slow,block,soak,weak,reach|entangling-thorns|answers|Use it to get out of the thorns, not to sit in them.|Put thorns where they want to stand.
+kelvin|cut|frozen-shelter|weakens|Use it just before the dome goes up.|Dome early, before the heal cut lands.
+kelvin|flee|arctic-beam|escapes|Leave in the first second. The beam gets stronger.|Beam someone without a way out.
+kelvin|stun,away,sleep|arctic-beam|stops|Use it when he starts the beam. That's his damage.|Beam after it is used.
+kelvin|push,pull|frozen-shelter|beats|Move someone out before the dome closes.|Dome as soon as they come close.
+kelvin|melt|frozen-shelter|works around|Kill in one burst. Otherwise the dome saves them.|Dome early, at half health.
+kelvin|wall|arctic-beam|stops|Put it between you and his beam.|Skate over it with Ice Path.
+kelvin|poke|ice-path|punishes|He rides in the open. Hit him on the ice.|Turn on the path, never ride straight.
+kelvin|hold,late,area,soak,slow,reach,weak|frost-grenade|answers|Use it after his grenade, then get out of the cold.|Keep a second grenade for when they push.
+lady-geist|cut|life-drain|weakens|Use it when she starts to drain.|Drain after the heal cut ends.
+lady-geist|flee|life-drain|breaks|Get out of sight and the drain stops.|Drain them after they use it.
+lady-geist|stun,sleep,away|soul-exchange|stops|Use it when she is low. She needs one swap to live.|Swap before you are the easy kill.
+lady-geist|melt|soul-exchange|beats|Kill her from half health in one go.|Swap early, at about a third of your health.
+lady-geist|push,pull|soul-exchange|stops|She needs 5.5 m to swap. Keep her out.|Swap as soon as you are next to them.
+lady-geist|poke|essence-bomb|punishes|She pays health for bombs. Hit her right after.|Drain a wave to refill before you fight.
+lady-geist|hold,slow,late,block|soul-exchange|stops|Use it so she can't get close to swap.|Stay near someone you can swap with.
+lady-geist|soak,area,reach,weak|essence-bomb|answers|Use it after she has thrown a few bombs.|Save one bomb for when they come.
+lash|dodge,flee|death-slam|avoids|He locks on for a moment first. Use it then.|Lock on after they use it.
+lash|wall|death-slam|breaks|He loses anyone he can't see.|Come from above, where it doesn't cover them.
+lash|air,away|death-slam|ends|Use it while he hangs above your team.|Slam from behind, where they aren't looking.
+lash|hold,silence|grapple|stops|Without his grapple he can't start a fight.|Grapple before you are in range.
+lash|push,pull|ground-strike|spoils|Hit him while he drops.|Drop straight down, late.
+lash|cut|flog|weakens|Use it before he whips you.|Whip after it ends.
+lash|stun,slow,late,sleep|grapple|punishes|Once he has grappled in, he has no way back.|Keep a second grapple to leave.
+lash|melt,poke,area,soak,weak,reach|ground-strike|punishes|Use it when he lands. He needs time to go again.|Leave right after the hit.
+mcginnis|stun,away|heavy-barrage|ends|She stands behind her rockets. Get to her.|Fire from behind your wall.
+mcginnis|poke|mini-turret|clears|Break her turrets from far away, before you walk in.|Hide turrets around corners.
+mcginnis|flee,dodge|heavy-barrage|avoids|Rockets last 8 s. Use it at the first one.|Wall them in first, then fire.
+mcginnis|push,pull|mini-turret|spoils|Move her off her turrets, then fight there.|Stay in the middle of your turrets.
+mcginnis|area|mini-turret|clears|One use can break several turrets.|Spread your turrets out.
+mcginnis|cut|medicinal-specter|weakens|Her healing spot is worth little then.|Place it after the heal cut lands.
+mcginnis|reach|spectral-wall|beats|Go around the wall and straight at her. She is slow.|Keep the wall for when they come.
+mcginnis|melt,hold,slow,late,sleep,block,soak,weak|mini-turret|answers|Use it on her, never on her turrets.|Keep turrets between you and them.
+mina|hold,silence|sanguine-retreat|stops|Land it before she turns to mist.|Leave early. After it lands you can't.
+mina|stun,sleep,away|sanguine-retreat|punishes|Bait the mist first. She can use it twice.|Keep the second jump for this.
+mina|area|sanguine-retreat|catches|Put it where she lands. She only flies 9 m.|Land behind a corner.
+mina|soak|love-bites|softens|Use it before the big bite, not after.|Hold your bite until it ends.
+mina|flee,dodge|nox-nostra|avoids|Go before the bats land. They stop you casting.|Send the bats before they can react.
+mina|melt|sanguine-retreat|beats|She has little health. Wait for the mist, then shoot.|Hit once and leave. Don't duel.
+mina|poke|rake|outranges|She wants you hurt and within 10 m.|Come from the side, not down the lane.
+mina|push,pull,block,slow,late,weak,reach|love-bites|answers|Use it to end the fight before the bite is full.|Fill the bite with headshots from cover.
+mirage|stun,late,hold,sleep|traveler|stops|See him start to teleport? Use it.|Teleport from out of sight.
+mirage|poke|traveler|stops|Any hit stops his teleport until he upgrades it.|Start it far behind your tower.
+mirage|flee|djinn-s-mark|escapes|Get away for 5 s and the marks run out.|Set the marks off before they leave.
+mirage|block|djinn-s-mark|stops|No hits, no marks. Use it when he shoots at you.|Get around it before your marks run out.
+mirage|dodge|dust-devil|avoids|Use it on the whirlwind.|Keep the whirlwind until it's used.
+mirage|area|dust-devil|works around|Bullets miss him after the whirlwind. This doesn't.|Your dodge only works on bullets. Keep moving.
+mirage|soak|djinn-s-mark|softens|Use it when you have three marks or more.|Hold the marks until it ends.
+mirage|melt,push,pull,slow,weak,reach,away|dust-devil|punishes|Use it once his 4 s of dodging is over.|Leave when the dodge ends.
+mo-krill|push,pull|combo|breaks up|Pull him off your friend and the hold is over.|Hold someone far from this one.
+mo-krill|stun,away,sleep,late|combo|answers|Keep it for when he holds a friend.|Hold them, not their friend.
+mo-krill|flee,dodge|burrow|avoids|Use it when he digs in. He needs 4 m to grab you.|Dig in after they use it.
+mo-krill|slow,hold|burrow|punishes|Use it as he pops up and he can't reach your back line.|Pop up right next to them.
+mo-krill|cut|scorn|weakens|He heals more with every hero he hits. Use it first.|Fight on after it ends.
+mo-krill|poke|burrow|slows|Hits from heroes slow him down under the ground.|Dig from behind cover.
+mo-krill|melt|scorn|beats|Start on him before he reaches your team.|Pop up behind them.
+mo-krill|area,soak,block,weak,reach|scorn|answers|Use it when he pops up, then back off 9 m.|Don't stop. Stay within 9 m.
+nurse-harrow|flee|lurking-terrors|avoids|Go before the bag opens. After that you can't dash.|Open it after they use it.
+nurse-harrow|stun,away|lurking-terrors|answers|Turn away, then use it from behind or beside her.|Open the bag with a wall behind you.
+nurse-harrow|cut|healing-needles|weakens|Her healing is her whole team's plan.|Heal someone who isn't cut.
+nurse-harrow|reach|healing-needles|beats|She has no escape. Go straight to her.|Use the vapors on yourself when they come.
+nurse-harrow|melt,finish|wretched-vapors|beats|Hit in the crash: all the held back damage lands then.|Heal up before the crash.
+nurse-harrow|poke|healing-needles|punishes|She has to stand still near her team to heal.|Heal from behind them.
+nurse-harrow|push,pull|healing-needles|spoils|Get her away from the people she heals.|Stand in the middle of your team.
+nurse-harrow|hold,sleep,slow,late,area,block,soak,weak,dodge|lurking-terrors|answers|Use it early, before her 7 s of fear begins.|Wait for it, then open the bag.
+paige|reach|captivating-read|beats|Go in after her circle. She can't run.|Put the circle at your own feet.
+paige|stun,pull|plot-armor|punishes|Catch her, not the friend she shields.|Stay behind your front line.
+paige|flee,dodge|captivating-read|avoids|Leave the circle before it roots you.|Place it after they use it.
+paige|poke|plot-armor|works around|Her shield is for others. Hit her instead.|Stay behind cover between casts.
+paige|melt|plot-armor|breaks|Shield down means the extra gun damage is gone too.|Shield someone they can't see.
+paige|push,away|plot-armor|splits|Send the shielded one away from the fight.|Shield them again when they return.
+paige|area,block|bookwyrm|answers|Use it after the dragon, when she has little left.|Hold the dragon until they come in.
+paige|hold,sleep,slow,late,soak,weak|captivating-read|punishes|Use it when she comes close enough to root you. That's 30 m.|Root from your full 30 m.
+paradox|reach|kinetic-carbine|beats|Go in while she charges. She needs 2.5 s.|Keep a wall for when they come.
+paradox|dodge|kinetic-carbine|avoids|Use it when she lets the shot go.|You can hold the shot. Wait for it.
+paradox|flee|paradoxical-swap|answers|Swapped into her team? Leave with it.|Swap someone who can't leave.
+paradox|area|time-wall|works around|The wall stops bullets. Put this behind it.|Don't stand still behind your wall.
+paradox|stun,sleep,away|paradoxical-swap|punishes|She lands where your friend stood. Use it there.|Swap only when your team can follow.
+paradox|push,pull,hold,late,slow|kinetic-carbine|spoils|Use it while she lines up the shot.|Charge out of sight, then step out.
+paradox|melt|time-wall|works around|Bullets stop at her wall. Step past it, then shoot.|Turn the wall as they move.
+paradox|poke,block,soak,weak|pulse-grenade|answers|Use it after her grenade. Then her long shot follows.|Grenade first, shot second.
+pocket|hold,silence|flying-cloak|stops|Land it before the cloak flies.|Send the cloak before you go in.
+pocket|stun,sleep|enchanter-s-satchel|punishes|Wait until they come out of the suitcase.|Come out behind a corner.
+pocket|dodge,flee|enchanter-s-satchel|avoids|They burst within 12 m when they come out. Use it then.|Burst right after they use it.
+pocket|soak|affliction|softens|Poison can't kill. Heal it after the burst.|Burst them while the poison runs.
+pocket|area|enchanter-s-satchel|punishes|Put it on the suitcase. They have to come out.|Go into the suitcase out of sight.
+pocket|cut,melt|flying-cloak|punishes|Use it after the cloak is gone.|Keep the cloak to leave.
+pocket|push,pull,away|barrage|stops|Move them while they fire. That's their build up.|Fire from the air or from cover.
+pocket|poke,block,slow,late,weak,reach|barrage|answers|Use it when Barrage starts. It makes the rest hit harder.|Start from an angle they don't watch.
+rat-king|push,pull,away|rule-ratannia|beats|Move people off his banner.|Plant it where they can't push you off.
+rat-king|area|rule-ratannia|punishes|His team stands together around the banner.|Spread out inside the 20 m.
+rat-king|flee|rat-swarm|escapes|Get out before the rats pile up.|Send rats after they use it.
+rat-king|stun,away|rule-ratannia|answers|He needs 2 s to plant the banner. Use it then.|Plant it before they arrive.
+rat-king|poke|royal-pestments|works around|Hit when his armor is off. It lasts 6 s.|Armor up when they start.
+rat-king|soak,dodge|rat-swarm|softens|Dash first, then use it on what's left.|Send a second swarm.
+rat-king|melt|royal-pestments|works around|Bullets bounce off his armor. Wait 6 s.|Armor up as soon as they start.
+rat-king|hold,slow,sleep,block,weak,reach|scrap-grenade|answers|Use it before he reaches the spot he wants.|Get in position early.
+rem|stun,away|naptime|ends|Hold it for her gaze, or for the friend she rides.|Channel from behind a wall.
+rem|dodge,flee|naptime|avoids|Use it when the gaze starts. Later it may be too late.|Gaze after they use it.
+rem|push,pull|tag-along|splits|Move the friend away and Rem is alone.|Ride someone they can't reach.
+rem|cut|tag-along|weakens|Use it on the friend, just before Rem hops on.|Hop to an ally who isn't cut.
+rem|melt|tag-along|beats|Focus the friend. When Rem falls off, turn.|Hop off early, near another ally.
+rem|area|lil-helpers|clears|Kill the helpers with the wave.|Send helpers to another lane.
+rem|poke|pillow-toss|outranges|Hit from far, away from ledges.|Throw the pillow from cover.
+rem|reach,hold,sleep,late,slow,block,soak,weak|tag-along|punishes|Use it when Rem hops off. They are slow then.|Hop to the next ally before it lands.
+seven|air|storm-cloud|ends|He hangs in the open for 7 s. Hold it for that.|Ult after it is used.
+seven|late|storm-cloud|ends|Start it as he goes up. The storm lasts 7 s.|Rise where they can't see you.
+seven|wall|storm-cloud|blocks|The storm only hits what it sees.|Fly to the other side of it.
+seven|flee,dodge|static-charge|avoids|Charged? You have 3.5 s. Leave your team, then use it.|Tag someone who has no way out.
+seven|soak|static-charge|softens|Use it just before the stun goes off.|Follow the stun up after it ends.
+seven|reach|storm-cloud|punishes|Get to him when the storm ends.|Land next to your team.
+seven|poke|storm-cloud|punishes|He can't dodge during the storm. Shoot from a doorway.|Storm from behind a roof edge.
+seven|stun,push,away|storm-cloud|answers|Use it when he walks up, before he can start.|Start it from far away.
+seven|melt,area,hold,slow,sleep,weak|power-surge|answers|Use it when his gun lights up. That lasts 10 s.|Save Power Surge until it's used.
+shiv|cut|bloodletting|weakens|He heals while he waits out the damage.|Clear the damage, don't rely on healing.
+shiv|flee,dodge|killing-blow|avoids|He kills people under 18% health. Use it at 30%, not later.|Dash after them, then finish.
+shiv|soak|killing-blow|stops|Stay over 18% health and he can't execute you.|Break it with knives first.
+shiv|hold,silence|slice-and-dice|stops|No dash means he can't reach you or leave.|Dash before it lands.
+shiv|stun,sleep,away,late|bloodletting|punishes|His damage still lands while he can't act.|Clear the damage before you go in.
+shiv|melt|bloodletting|beats|Keep going when he runs. It all still lands.|Run in time: hide for 6 s.
+shiv|poke|bloodletting|outlasts|Hit him again before the first damage is gone.|Break line of sight for 6 s.
+shiv|push,pull,slow,area,block,weak,reach|slice-and-dice|answers|Use it after his dash. Then he is stuck with you.|Keep one dash to leave.
+silver|flee|lycan-curse|outlasts|The wolf lasts 15 s. Leave as she changes.|Throw the bola first, then change.
+silver|hold,slow|lycan-curse|outlasts|Every second she can't reach you is wasted wolf time.|Change right next to them.
+silver|push,pull,away|lycan-curse|spoils|Move her away as soon as she changes.|Keep your leap to get back.
+silver|weak|lycan-curse|weakens|Use it when the wolf is on you.|Switch target until it ends.
+silver|stun,sleep,late|lycan-curse|answers|Keep it for the wolf, not for her gun.|Change after it is used.
+silver|melt|lycan-curse|punishes|Use it once she is back in human form.|Leave before the 15 s are over.
+silver|poke|slam-fire|outranges|Her shotgun is weak from far away.|Bola, then close the gap.
+silver|gunproof,block,area,soak,reach|slam-fire|answers|Use it when she reloads and fires fast. It lasts 5 s.|Wait it out, then Slam Fire.
+sinclair|reach|spectral-assistant|beats|Wait for the swap with his decoy, then go in.|Keep the decoy far behind you.
+sinclair|flee,dodge|rabbit-hex|avoids|Move when he aims at a spot. The hex is 6 m wide.|Hex them after they use it.
+sinclair|area|spectral-assistant|punishes|Hit him and the decoy, so swapping doesn't help.|Place the decoy around a corner.
+sinclair|stun,pull,away|audience-participation|stops|He must come within 20 m to copy. Use it then.|Copy before the fight starts.
+sinclair|wall|vexing-bolt|blocks|Put it in the way of the bolt.|Steer the bolt around it.
+sinclair|melt,poke|spectral-assistant|punishes|He has little health. Hit him after he swaps.|Swap late, not at the first hit.
+sinclair|hold,late,sleep,slow,push,soak,weak|audience-participation|punishes|Use it when he walks up to copy an ultimate.|Copy from the edge of your 20 m.
+solomon|flee|develop-queen|avoids|Leave the marked squares before she moves.|Move the queen after they use it.
+solomon|soak|develop-queen|softens|The queen kills people who are low. Stay high.|Wait it out before checkmate.
+solomon|push,pull,away|setup-bishop|spoils|Take him off his own ground, then fight.|Stay behind your pieces.
+solomon|reach|setup-bishop|beats|Get on him from behind. His pieces are slow.|Keep the king move for this.
+solomon|poke|setup-bishop|outranges|Fight from outside his squares.|Move the bishop toward them.
+solomon|stun,hold,sleep,late|develop-queen|answers|Use it on him, never on the pieces.|Cast from behind a wall.
+solomon|area,melt,slow,block,weak|kingside-knight|answers|Use it after his king has moved. He waits 10 s.|Keep the move until they commit.
+the-doorman|flee,dodge|hotel-guest|avoids|He has to be within 7 m for 1 s. Use it then.|Come out of a door right beside them.
+the-doorman|stun,pull,push,away|hotel-guest|stops|Use it as he walks up to send someone away.|Send away the one who holds it.
+the-doorman|reach|doorway|beats|Follow him through the door. It works for you too.|Put a bell at your exit.
+the-doorman|area|doorway|punishes|Put it on the door he will come out of.|Don't leave by the door they watch.
+the-doorman|poke|call-bell|outranges|Stay far. His bells need you close together.|Shoot through your door.
+the-doorman|hold,sleep,slow,late,silence|doorway|stops|Use it before he gets to a door.|Stand next to your door.
+the-doorman|melt,block,soak,weak|call-bell|answers|Bell on you? Your aim is off for 4 s. Use it.|Trade right after the bell.
+venator|flee,dodge|ira-domini|avoids|Three slow shots. Use it after the first one.|Trap them first, then load.
+venator|block,gunproof|ira-domini|answers|Stakes are shots. Use it when he loads them.|Walk around it before you fire.
+venator|weak|ira-domini|weakens|Use it once he loads the stakes.|You have 15 s. Wait it out.
+venator|soak|ira-domini|softens|The last stake kills people who are low.|Break it with the first two stakes.
+venator|stun,sleep,away|ira-domini|spoils|Use it while he aims. He has 15 s to fire.|Load out of sight, then step out.
+venator|reach|hex-lined-snap-trap|punishes|Go in from the side, not over the trap.|Keep Gutshot for whoever gets close.
+venator|pull,push,hold,late,slow|gutshot|answers|Use it with no wall behind you. His blast stuns there.|Get them against a wall first.
+venator|area,poke,melt|consecrating-grenade|answers|Spread out, then use it. His fire jumps to people near you.|Burn the one in the middle.
+victor|cut|jumpstart|weakens|Use it when he starts to heal.|Jumpstart after it ends.
+victor|push,pull,away|aura-of-suffering|breaks|Get him 8 m away and the aura hurts only him.|Turn the aura on after it is used.
+victor|flee,dodge|shocking-reanimation|avoids|He gets up after 3 s with a stun. Use it then.|Die close to them.
+victor|poke|aura-of-suffering|outranges|He hurts himself to hurt you. Stay over 8 m.|Jumpstart to close the gap.
+victor|melt|shocking-reanimation|punishes|He comes back with half his health. Save it for that.|Save Jumpstart for when you get up.
+victor|slow,hold|aura-of-suffering|spoils|Keep him from walking his aura into you.|Get close first, then turn it on.
+victor|stun,sleep,late|shocking-reanimation|punishes|Use it when he stands up again.|Expect it when you get up. Have Jumpstart ready.
+victor|area,soak,block,weak,reach|pain-battery|answers|Use it when he runs in. Being hit charges his bolts.|Take a few hits, then let the bolts go.
+vindicta|air|flight|catches|Use it while she flies. She can't hide up there.|Take off from behind a roof.
+vindicta|block,blind|assassinate|answers|Use it when you are hurt and have to walk home.|Find a new angle before you aim.
+vindicta|reach|flight|punishes|Be there when she lands, after 13 s.|Land behind your team.
+vindicta|dodge|assassinate|avoids|Use it when you hear her aim. Full power takes 1 s.|Hold the shot until they use it.
+vindicta|flee|stake|answers|Use it before the stake lands. After that you're tied.|Stake them after they use it.
+vindicta|soak|assassinate|softens|Stay over half health. Her shot does more below that.|Bleed it off with the crow first.
+vindicta|poke|flight|punishes|She is easy to hit against the sky.|Fly with a building beside you.
+vindicta|hold,sleep,slow,late,silence|flight|stops|Use it before she takes off.|Take off early.
+vindicta|stun,melt,area,push,weak,away|flight|punishes|Use it when she lands. Flight is gone for a while.|Land far away from them.
+violet|flee|still-life|breaks|She has to see you for 2.6 s. Get out of sight.|Sketch them after they use it.
+violet|wall|still-life|breaks|She can't draw what she can't see.|Step around it and keep looking.
+violet|reach|still-life|beats|Go at her. She has very little health.|Draw a wall of ink in their way.
+violet|stun,sleep,away|still-life|stops|Use it while she draws.|Sketch from your full 25 m.
+violet|pull,push,hold,slow,late|still-life|spoils|Use it so she loses sight of whoever she draws.|Draw someone farther away.
+violet|poke,melt|still-life|punishes|She looks at one person while she draws. Hit her.|Draw from cover, not in the open.
+violet|area,soak,weak,dodge|flow-state|answers|Use it after her trail has passed.|Stop the brush early to hit them.
+viscous|flee|goo-ball|avoids|Go up or around a corner. The ball lasts 11 s.|Bounce off a wall to reach them.
+viscous|cut|the-cube|weakens|Use it just before the cube.|Cube before the heal cut lands.
+viscous|push,away|goo-ball|spoils|Send the ball away from your team.|Double jump back in.
+viscous|area|the-cube|works around|The cube saves one. Hit the others with it.|Cube whoever stands in the middle.
+viscous|stun,sleep,pull|the-cube|waits for|Wait until the cube is gone, then use it.|Cube the one they aim at.
+viscous|melt|the-cube|works around|Hurt someone, make them cube, then switch.|Cube late, not at the first hit.
+viscous|poke|splatter|outranges|Stay off the goo and hit from far.|Get close through the side streets.
+viscous|hold,slow,late,block,soak,weak,reach|puddle-punch|answers|Use it after the punch. You can parry that too.|Punch when they can't parry.
+vyper|hold|slither|stops|Without her slide she is easy to hit.|Slide before you are in range.
+vyper|dodge,flee|petrifying-bola|avoids|Only a direct hit turns you to stone. Use it as she throws.|Throw it after they use it.
+vyper|stun,pull,away|slither|catches|Use it at the end of her slide.|Turn in the slide, don't go straight.
+vyper|weak,block,gunproof|screwjab-dagger|answers|Use it when she gets close. She needs her gun.|Slide past it and shoot from behind.
+vyper|slow|slither|spoils|Use it as she slides in, then step back.|Slide out, not deeper in.
+vyper|poke|slither|outranges|She has to be close. Hit her on the way in.|Come from a slope or a corner.
+vyper|soak|lethal-venom|softens|Venom hurts more when you are low. Use it right away.|Wait it out, then use venom.
+vyper|push|slither|spoils|Throw her back out when she slides in.|Slide in from another side.
+vyper|melt,area,sleep,late,reach|slither|punishes|Use it when she stops to shoot.|Keep moving while you shoot.
+warden|flee|binding-word|escapes|Get 20 m away from where he cursed you.|Curse them after they use it.
+warden|stun,away|last-stand|ends|He charges for 2 s first. Use it then.|Charge it where they can't see you.
+warden|late|last-stand|ends|Tag him as he starts. He charges for 2 s first.|Wait until it is used.
+warden|cut|last-stand|weakens|His ultimate heals him for most of its damage.|Start it after the heal cut ends.
+warden|push,pull|last-stand|spoils|Move him over 11 m from your team.|Root them first, then start it.
+warden|poke|willpower|outlasts|Hit him, wait 5 s for the shield, hit again.|Shield up only when you can reach them.
+warden|hold,slow|willpower|outlasts|Keep him away until the shield is gone.|Curse them before you run in.
+warden|melt|willpower|works around|Don't shoot the shield. It ends after 5 s.|Pop the shield when they start.
+warden|soak,area,block,weak,sleep,reach|binding-word|answers|Use it when you can't make it 20 m.|Curse them with a wall behind them.
+wraith|flee,dodge|telekinesis|avoids|She needs 10 m for the lift. Use it as she steps up.|Lift them after they use it.
+wraith|stun,sleep,away|full-auto|stops|Use it when she speeds up. That's only 5 s.|Speed up after it is used.
+wraith|block,gunproof|full-auto|weakens|Bullets are her whole plan. Take away 5 s of them.|Lift them out of it first.
+wraith|weak|full-auto|weakens|Use it when she speeds up.|Throw your cards while it lasts.
+wraith|silence|project-mind|stops|Her teleport takes 1 s. Catch her first.|Teleport from behind cover.
+wraith|hold|project-mind|punishes|Use it after she teleports. She has no second one.|Keep the teleport until it's used.
+wraith|late|project-mind|punishes|Use it after she teleports. She has no second one.|Keep the teleport for this.
+wraith|reach|project-mind|punishes|Teleport used? Go straight at her.|Teleport after they jump, not before.
+wraith|soak|card-trick|softens|Use it when she throws her cards.|Hold your cards until it ends.
+wraith|poke|card-trick|punishes|She needs to hit you to draw cards. Trade from cover.|Fill your hand on a wave.
+wraith|melt,area,push,pull,slow|full-auto|answers|Start before she speeds up, not after.|Open with the lift, then shoot.
+yamato|dodge|power-slash|avoids|Use it as she swings. She charges for 1.4 s.|Hold the slash until they use it.
+yamato|flee|shadow-transformation|outlasts|Her ultimate is 5 s. Leave as it starts.|Slow them first, then change.
+yamato|push,pull,away|power-slash|spoils|Move her while she charges.|Charge around a corner.
+yamato|stun,sleep,late|shadow-transformation|waits for|It does nothing in her ultimate. Use it before or after.|Change as soon as you see it coming.
+yamato|cut|crimson-slash|weakens|She lives from that slash. Use it first.|Wait for it to end before you brawl.
+yamato|wall|flying-slash|answers|Break line of sight so she can't hook on.|Hook someone in the open.
+yamato|hold,slow|flying-slash|punishes|Once she has hooked in, she has no way back.|Keep the second hook to leave.
+yamato|melt|shadow-transformation|works around|Stop for 5 s when she changes, then go again.|Use the 5 s to kill, not to run.
+yamato|poke|power-slash|punishes|Hit her while she stands and charges.|Charge behind cover, then step out.
+yamato|area,soak,weak,reach|crimson-slash|answers|Use it after she slashes. She needs to hit you to heal.|Slash two people at once.

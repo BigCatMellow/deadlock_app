@@ -1,0 +1,176 @@
+# hero | ability | what it can do | how, in one short line (numbers from the live game data)
+abrams|siphon-life|area,soak|It drains everyone within 8 m.
+abrams|shoulder-charge|reach,push|Into a wall it also stuns.
+abrams|seismic-impact|stun,reach|It stuns for 1.6 s within 9 m.
+apollo|disengaging-sigil|flee,slow|It jumps back and slows whoever is near.
+apollo|riposte|dodge|It only lasts 0.8 s, so time it.
+apollo|flawless-advance|reach|Several lunges in any direction.
+apollo|itani-lo-sahn|stun,air|It takes 1.5 s to charge and reaches 27 m.
+baba|threadsap|poke|It reaches 35 m and steals spirit.
+baba|granny-long-legs|flee,push|The kick knocks people back.
+baba|baba-s-brew|silence,area|Pause the pot on silence and keep it ready.
+baba|feed-the-birds|slow,area|It slows everyone in front, up to 20 m.
+bebop|exploding-uppercut|push,weak|People near the landing shoot slower.
+bebop|sticky-bomb|area,melt|It goes off after 3.5 s.
+bebop|grapple-arm|pull,air|It pulls from 30 m.
+bebop|hyper-beam|slow|It slows whoever it hits.
+billy|bashdown|air,area|It pulls people out of the air.
+billy|rising-ram|reach|It throws them up in the air.
+billy|blasted|melt|Every melee makes them take more damage.
+billy|chain-gang|hold|No movement abilities for 2.8 s.
+calico|gloom-bombs|area,melt|Stick several bombs on one person.
+calico|leaping-slash|reach|It dashes 9 m.
+calico|ava|flee|The cat is fast until it gets hit.
+calico|return-to-shadows|dodge|Nothing can hit it for 3 s.
+celeste|light-eater|melt,soak|Hitting marked people heals.
+celeste|dazzling-trick|soak,silence|If the shield breaks, it silences within 14 m.
+celeste|radiant-daggers|poke,area|It lands after 1.4 s, so aim ahead.
+celeste|shining-wonder|slow|It slows and shortens dashes.
+deadman-danny|strix-salvo|area,poke|The missiles wait in the ground for 6 s.
+deadman-danny|chimera-mk1|flee,reach|About 5 s in the air.
+deadman-danny|jettison-fuel|melt|It strips bullet resist.
+deadman-danny|close-the-deal|stun,air|It grabs from 10 m.
+drifter|rend|area,melt|It hits much harder within 8 m.
+drifter|stalker-s-mark|reach|It lands right behind them.
+drifter|bloodscent|scout|It shows who is alone.
+drifter|eternal-night|blind|Almost no vision for 6.5 s.
+dynamo|kinetic-pulse|slow|It throws people up. Once upgraded it also slows.
+dynamo|quantum-entanglement|dodge,flee|Nothing can hit you mid-teleport.
+dynamo|rejuvenating-aurora|soak|It heals everyone within 8 m.
+dynamo|singularity|stun|It holds everyone within 7 m for 2.75 s.
+graves|jar-of-dead|area|Deadheads chase on their own.
+graves|grasping-hands|hold|It roots anyone who crosses the line.
+graves|essence-theft|weak,melt|Keep shooting to steal gun damage.
+graves|borrowed-decree|area|Ghouls keep coming for 16 s.
+grey-talon|charged-shot|poke|It goes through several people.
+grey-talon|rain-of-arrows|flee|One high jump, then a slow glide.
+grey-talon|spirit-snare|hold,silence|It has to arm first, so throw it early.
+grey-talon|guided-owl|stun,poke,air|It takes 1.5 s to cast and stuns for 0.75 s.
+haze|sleep-dagger|sleep|It sleeps for 2.75 s but does not stop channels.
+haze|smoke-bomb|flee,reach|Invisible from more than 18 m away.
+haze|fixation|melt|Every hit on one person makes the next stronger.
+haze|bullet-dance|area|It hits everyone within 16 m.
+holliday|powder-keg|area|Shoot the barrel to set it off early.
+holliday|bounce-pad|flee,reach|One big jump up.
+holliday|crackshot|poke|Headshots do full damage from far away.
+holliday|spirit-lasso|stun,pull,air|It ropes from 20 m.
+infernus|napalm|slow,cut|Once upgraded it also cuts healing.
+infernus|flame-dash|flee,reach|Hold forward to go farther.
+infernus|afterburn|melt|It keeps burning after they hide.
+infernus|concussive-combustion|late|It goes off after 3.25 s and can't be stopped.
+ivy|entangling-thorns|slow,area|It covers 6 m for 4 s.
+ivy|kudzu-connection|soak|Healing is shared with the linked ally.
+ivy|stone-form|stun,dodge|Nothing hurts the stone, then it stuns on landing.
+ivy|air-drop|carry|It needs a teammate to carry.
+kelvin|frost-grenade|slow|It slows for 4 s.
+kelvin|ice-path|flee,reach|It rides up and over things for 8 s.
+kelvin|arctic-beam|weak,slow|After 2.5 s they move and shoot much slower.
+kelvin|frozen-shelter|block,soak|The dome lasts 5 s.
+lady-geist|essence-bomb|poke,area|It arms for 0.8 s, so aim ahead.
+lady-geist|life-drain|soak|It breaks if they get out of sight.
+lady-geist|malice|slow,melt|Each stack makes the next hit stronger.
+lady-geist|soul-exchange|swap|It needs 5.5 m. Best when nearly dead.
+lash|ground-strike|area|The higher the drop, the harder it hits.
+lash|grapple|flee,reach|It pulls up to 30 m.
+lash|flog|soak,melt|It heals, up to 20 m away.
+lash|death-slam|stun,air|It needs to see them until it latches on.
+mcginnis|mini-turret|area|A turret reaches 30 m. Put it behind cover.
+mcginnis|medicinal-specter|soak|It heals everyone within 6 m.
+mcginnis|spectral-wall|wall,block,slow|It splits the ground for 6 s.
+mcginnis|heavy-barrage|area,poke|Rockets reach 36 m for 8 s.
+mina|rake|finish|It hits harder the lower they are.
+mina|sanguine-retreat|dodge,flee|Untouchable for a moment, and it works twice.
+mina|love-bites|melt|Ability hits build one big bite.
+mina|nox-nostra|silence|The bats find people within 40 m.
+mirage|fire-scarabs|weak,soak|It drains health and lowers their damage.
+mirage|dust-devil|gunproof,slow|It lifts people, then dodges many bullets for 4 s.
+mirage|djinn-s-mark|melt,poke|Marks double each time.
+mirage|traveler|map|It goes anywhere on the map.
+mo-krill|scorn|soak,area|It hits and heals within 9 m.
+mo-krill|burrow|reach,flee|It takes 1 s to dig in.
+mo-krill|sand-blast|weak|They can't shoot for 2.5 s.
+mo-krill|combo|stun|It holds one person for 2.4 s, from 4 m.
+nurse-harrow|leech-therapy|strip,area|It eats the time left on their buffs.
+nurse-harrow|wretched-vapors|soak|It holds back damage for 4 s, then it lands.
+nurse-harrow|healing-needles|soak|Steady healing for allies.
+nurse-harrow|lurking-terrors|hold|Looking at it stops dashes, then people flee.
+paige|bookwyrm|area,poke|The dragon flies 20 m and leaves fire.
+paige|plot-armor|soak|It shields an ally from 35 m.
+paige|captivating-read|hold|It roots after a short delay.
+paige|rallying-charge|stun|It stuns for 1 s, from any distance.
+paradox|pulse-grenade|slow,area|It keeps pulsing for 3 s.
+paradox|time-wall|block|It stops every shot for 5.5 s.
+paradox|kinetic-carbine|poke|It takes 2.5 s to charge fully.
+paradox|paradoxical-swap|pull,air|It swaps places from 25 m.
+pocket|barrage|slow,area|It slows around every hit.
+pocket|flying-cloak|flee,reach|Send the cloak, then teleport to it.
+pocket|enchanter-s-satchel|dodge|Safe for 1.5 s, then it bursts.
+pocket|affliction|melt,cut|Poison can't kill. Once upgraded it stops healing.
+rat-king|scrap-grenade|area,slow|It explodes several times.
+rat-king|rat-swarm|melt|They have to dash to shake the rats off.
+rat-king|royal-pestments|soak,gunproof|Some bullets bounce back.
+rat-king|rule-ratannia|soak|It takes 2 s to plant.
+rem|pillow-toss|push|It knocks people far, from 40 m.
+rem|tag-along|flee,soak|It needs an ally within 23 m.
+rem|lil-helpers|scout|They help allies and troopers.
+rem|naptime|hold|No movement abilities, then they sleep.
+seven|lightning-ball|area,poke|It flies in a straight line.
+seven|static-charge|late,air|It stuns 3.5 s after the cast.
+seven|power-surge|melt|Shocks jump to people standing near.
+seven|storm-cloud|area|It only hits what it can see.
+shiv|serrated-knives|melt,slow|Every knife makes the bleed worse.
+shiv|slice-and-dice|reach,flee|It dashes 12 m through people.
+shiv|bloodletting|soak|It delays damage, then clears part of it.
+shiv|killing-blow|finish|It kills anyone under 18% health.
+silver|slam-fire|melt|An instant reload and faster shots.
+silver|boot-kick|push|It reaches about 10 m.
+silver|entangling-bola|hold|No dashes or movement abilities for 1.5 s.
+silver|lycan-curse|reach,soak|15 s with more health.
+sinclair|vexing-bolt|poke|It hits harder the farther it flies.
+sinclair|spectral-assistant|flee|Swap places with the assistant.
+sinclair|rabbit-hex|sleep|Rabbits can't fight for 2 s, but it does not stop channels.
+sinclair|audience-participation|copy|It copies from within 20 m.
+solomon|setup-bishop|area|It guards the diagonal squares around it.
+solomon|kingside-knight|dodge,soak|Nothing can hit the piece while it moves.
+solomon|rook-battery|hold|Rooks bounce off walls and root.
+solomon|develop-queen|stun|It takes 0.75 s to place.
+the-doorman|call-bell|weak,area|They shoot badly and walk slower.
+the-doorman|doorway|flee|Set both doors before the fight.
+the-doorman|luggage-cart|push|It carries people along with it.
+the-doorman|hotel-guest|away|It needs 7 m and 1 s.
+venator|consecrating-grenade|cut,area|It cuts healing and spreads.
+venator|gutshot|push|Near a wall it also stuns.
+venator|hex-lined-snap-trap|hold|It needs a moment to arm.
+venator|ira-domini|finish,melt|The last of three stakes is the big one.
+victor|pain-battery|area|It fills by taking damage.
+victor|jumpstart|flee,soak|Speed and healing for 4.5 s.
+victor|aura-of-suffering|melt,area|It gets stronger the longer it runs.
+victor|shocking-reanimation|revive|It ends with a stun all around.
+vindicta|stake|hold|It ties people down for 1.75 s.
+vindicta|flight|flee,poke|It lasts 13 s.
+vindicta|crow-familiar|melt,cut|Once upgraded it also cuts healing.
+vindicta|assassinate|finish|Full power after 1 s of aiming.
+violet|living-ink|poke,wall,block|Casting other abilities brings it back.
+violet|flow-state|slow,area|The trail slows whoever it crosses.
+violet|still-life|late|It needs 2.6 s of looking, then it stuns.
+violet|abstract-landscape|blind,silence|The ink blocks sight. Leaving it silences.
+viscous|splatter|slow,area|The puddles stay for 10 s.
+viscous|the-cube|dodge,soak|3 s of safety, for anyone within 20 m.
+viscous|puddle-punch|push,air|It punches people up, from 40 m.
+viscous|goo-ball|stun,reach|Hard to hurt for 11 s.
+vyper|screwjab-dagger|slow|Every dagger slows more.
+vyper|lethal-venom|melt,finish|It hits harder the lower they are.
+vyper|slither|flee,reach|Long slides, even uphill.
+vyper|petrifying-bola|stun,air|It needs a direct hit. They can't be hurt either.
+warden|alchemical-flask|weak,slow|Their gun is weaker for 7 s.
+warden|willpower|soak,flee|A shield and speed for 5 s.
+warden|binding-word|hold|They must run 20 m or get rooted.
+warden|last-stand|area,soak|2 s to charge, then it reaches 11 m.
+wraith|card-trick|poke|Throw a full hand at once.
+wraith|project-mind|flee,reach|It takes 1 s and goes 25 m.
+wraith|full-auto|melt|Much faster shots for 5 s.
+wraith|telekinesis|stun,air|It lifts one person from 10 m.
+yamato|power-slash|poke,area|It takes 1.4 s to charge fully.
+yamato|flying-slash|reach|It hooks on from 23 m.
+yamato|crimson-slash|weak,soak|It slows their shooting and heals.
+yamato|shadow-transformation|dodge|No stuns or slows work for 5 s.

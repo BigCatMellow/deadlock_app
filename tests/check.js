@@ -126,6 +126,7 @@ const server = http.createServer((q, r) => {
       const b = heroes[(i + 1) % heroes.length];
       for (const [k, n] of [a, b].entries()) { await p.locator('[aria-label^="Change "]').nth(k).click(); await p.tap(n); }
       assert.deepEqual(await p.locator('[aria-label^="Change "]').evaluateAll((x) => x.map((e) => e.ariaLabel)), ['Change ' + a, 'Change ' + b]);
+      assert.equal(await p.locator('.duel .tip').count(), 3, `${a} against ${b} needs three tips`);
       await fits(p, `compare item ${a} ${b}`);
     }
     await close(p);
@@ -152,7 +153,7 @@ const server = http.createServer((q, r) => {
     for (let i = 2; i < 6; i++) await p.locator('[title*=" · "]').first().click();
     assert.equal(await p.locator('[title*=" · "]').count(), 0, 'a full team gets no suggestions'); await fits(p, at + 'Team full');
     await p.tap('More'); await fits(p, at + 'more'); await p.tap('Compare heroes'); await fits(p, at + 'compare');
-    assert.deepEqual(await p.locator('.half .tag').allTextContents(), ['How to play', 'How to beat']); await close();
+    assert.deepEqual(await p.locator('.half .tag').allTextContents(), ['How to play', 'How to beat', 'As Wraith']); await close();
     await p.tap('More'); await p.tap('Settings'); await fits(p, at + 'settings'); await close();
     await p.tap('Heroes'); await p.tap('Filter'); await fits(p, at + 'filter'); await close();
     const heroes = await p.evaluate(() => DLDATA.heroes.map((x) => x.name));

@@ -349,6 +349,42 @@ class App extends View.Component {
       ans: h.vs.items.map(([i, x]) => ({ ...this.tile(i), x })),
     };
   }
+  // What hero `a` has against hero `b`: two answers to b's abilities, then the one of b's to look out for.
+  // kit = [ability, what it can do, how]; weak = [what answers it, ability, verb, advice for the enemy, advice for the owner].
+  matchup(a, b) {
+    const A = this.he(a),
+      B = this.he(b);
+    const answers = (me, foe) =>
+      foe.weak.flatMap(([tags, theirs, verb, act, own]) =>
+        me.kit
+          .map((k) => ({ mine: k[0], fit: k[1].findIndex((t) => tags.includes(t)), how: k[2], theirs, verb, act, own }))
+          .filter((k) => k.fit >= 0)
+          .sort((x, y) => x.fit - y.fit),
+      );
+    const all = answers(A, B),
+      first = all[0],
+      rest = all.filter((k) => k.mine !== first.mine),
+      second = rest.find((k) => k.theirs !== first.theirs) || rest[0],
+      back = answers(B, A)[0];
+    return [
+      ...[first, second].map((k) => ({
+        n: `${A.ab[k.mine].n} ${k.verb} ${B.ab[k.theirs].n}`,
+        x: `${k.act} ${k.how}`,
+        p: this.ap(a, k.mine),
+        q: this.ap(b, k.theirs),
+        vars: this.theme(A),
+        vars2: this.theme(B),
+      })),
+      {
+        n: `${B.ab[back.mine].n} ${back.verb} your ${A.ab[back.theirs].n}`,
+        x: `${back.how} ${back.own}`,
+        p: this.ap(b, back.mine),
+        q: this.ap(a, back.theirs),
+        vars: this.theme(B),
+        vars2: this.theme(A),
+      },
+    ];
+  }
   // Compare always has you on the left. Without a hero to face, it takes the first enemy.
   versus(id) {
     const s = this.state,
@@ -862,10 +898,10 @@ class App extends View.Component {
         tip = (id, [i, n, x]) => ({ n, x, p: this.ap(id, i) }),
         all = A.play.tips,
         firsts = all.filter((t, i) => all.findIndex((o) => o[0] === t[0]) === i),
-        extra = all.filter((t) => !firsts.includes(t)).slice(0, 2);
+        extra = all.filter((t) => !firsts.includes(t)).slice(0, 3);
       Object.assign(sh, { cmp: true, title: 'Compare' });
       v.C = {
-        body: 1010,
+        body: 1140,
         sides: ['a', 'b'].map((w) => ({
           ...this.full(top[w]),
           t: -Math.max(0, Math.min((this.he(top[w]).y || 0) * 0.7 - 30, 290)),
@@ -878,7 +914,7 @@ class App extends View.Component {
           combo: A.play.combo.map(([i, n], j) => ({ n, p: this.ap(top.a, i), next: j > 0 })),
           tips: all.filter((t) => firsts.includes(t) || extra.includes(t)).map((t) => tip(top.a, t)),
         },
-        beat: { vars: this.theme(Z), ...this.beat(top.b) },
+        beat: { vars: this.theme(Z), ...this.beat(top.b), as: { n: A.name, vars: this.theme(A) }, tips: this.matchup(top.a, top.b) },
       };
     }
     if (T === 'search') {
