@@ -113,7 +113,7 @@
 
 <nav style="position:absolute;inset:auto 0 0;height:124px;background:#191918;border-top:1px solid #49463e;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))">
   <x-for list="{{ dock }}" as="d"><button onclick="{{ d.go }}" aria-current="{{ d.cur }}" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:{{ d.bg }};color:{{ d.fg }}">
-    <span style="display:flex;height:52px;align-items:center"><x-if value="{{ d.ui }}"><span class="ui" style="width:46px;height:46px;background-position:{{ d.ui }};filter:{{ d.f }}"></span></x-if><x-for list="{{ d.crew }}" as="c"><span class="hd" style="width:56px;height:56px;margin-left:{{ c.m }}px;background-position:{{ c.p }}"></span></x-for><x-if value="{{ d.alone }}"><svg width="54" height="46" viewBox="0 0 54 46" fill="currentColor" aria-hidden="true"><circle cx="13" cy="15" r="7"></circle><path d="M1 38c0-9 5-13 12-13 3 0 6 1 8 3-4 3-6 6-6 10z"></path><circle cx="41" cy="15" r="7"></circle><path d="M53 38c0-9-5-13-12-13-3 0-6 1-8 3 4 3 6 6 6 10z"></path><circle cx="27" cy="13" r="9"></circle><path d="M12 43c0-12 6-18 15-18s15 6 15 18z" stroke="#191918" stroke-width="2"></path></svg></x-if></span>
+    <span style="display:flex;height:52px;align-items:center"><x-if value="{{ d.ui }}"><span class="ui" style="width:46px;height:46px;background-position:{{ d.ui }};filter:{{ d.f }}"></span></x-if><x-for list="{{ d.crew }}" as="c"><span class="hd" style="flex:none;width:{{ c.w }}px;height:{{ c.w }}px;margin-left:{{ c.m }}px;background-position:{{ c.p }}"></span></x-for></span>
     <span class="cap" style="font-size:20px">{{ d.n }}</span></button></x-for>
 </nav>
 

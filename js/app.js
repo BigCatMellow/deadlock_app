@@ -526,16 +526,15 @@ class App extends View.Component {
     v.hasTips = !!tips.length;
     const go = (tab) => () => this.setState({ tab, stack: [], menu: null }),
       hd = (id) => (id ? this.pos(this.HI[id], 11, 4) : null);
-    // Heroes shows you; Team shows your teammates only, or a plain icon until there are some.
-    const crew = s.allies
-      .filter((x) => x !== s.hero)
-      .slice(0, 3)
-      .map((x, i) => ({ p: hd(x), m: i ? -18 : 0 }));
+    // Heroes shows you; Team shows you first, then all your teammates, smaller and closer as it fills.
+    const team = [s.hero, ...s.allies.filter((x) => x !== s.hero)].slice(0, 6),
+      size = [56, 56, 56, 52, 48, 44][team.length - 1],
+      crew = team.map((x, i) => ({ p: hd(x), w: size, m: i ? (team.length > 3 ? -12 : -18) : 0 }));
     v.dock = [
       ['Match', 'match', { ui: this.up(15) }],
-      ['Heroes', 'heroes', { crew: [{ p: hd(s.hero), m: 0 }] }],
+      ['Heroes', 'heroes', { crew: [{ p: hd(s.hero), w: 56, m: 0 }] }],
       ['Items', 'items', { ui: this.up(12) }],
-      ['Team', 'team', { crew, alone: !crew.length }],
+      ['Team', 'team', { crew }],
       ['More', 'more', { ui: this.up(16) }],
     ].map(([n, id, o]) => {
       const on = id === 'more' ? s.menu === 'more' : s.tab === id && s.menu !== 'more';
@@ -543,7 +542,6 @@ class App extends View.Component {
         n,
         ui: null,
         crew: [],
-        alone: false,
         ...o,
         cur: on ? 'page' : 'false',
         bg: on ? cream : 'transparent',
