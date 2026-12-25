@@ -353,38 +353,81 @@ class App extends View.Component {
     return { body, fw, fh, fx: Math.round((1080 - fw) / 2), fy: Math.round((room - 30 - fh) * 0.6) };
   }
   // The whole build on Match, one row per price: with 1,600 souls you look at the 1600 row. Nothing has to be clicked
-  // to keep it right. Tiles are as large as the window allows while the hero above keeps at least 260 px.
-  order(s, many, threats, counters) {
-    const rows = [1, 2, 3, 4]
-      .map((t) => [[800, 1600, 3200, 6400][t - 1], [...s.bought, ...s.build].filter((id) => Math.min(this.it(id).t, 4) === t)])
-      .filter((r) => r[1].length);
-    const room = s.fit.h - 124 - 260 - 122 - (counters ? 106 : 0) - 18 * 2 - 20;
+  // to keep it right. Items the enemy team calls for join their row in amber; space left over in a row shows what this
+  // hero's other builds buy there, labelled by what it is for. Tiles are as large as the window allows while the hero
+  // above keeps at least 260 px.
+  order(s, many, threats, hits) {
+    const mine = [...s.bought, ...s.build],
+      against = {};
+    many.forEach((r) => {
+      const id = threats[r.k][3].filter((x) => mine.includes(x))[0] || r.item;
+      against[id] = against[id] || 'vs ' + r.from.length + ' ' + r.label;
+    });
+    const extra = Object.keys(against).filter((id) => !mine.includes(id)),
+      tier = (id) => Math.min(this.it(id).t, 4),
+      rows = [1, 2, 3, 4]
+        .map((t) => ({ t, cost: [800, 1600, 3200, 6400][t - 1], ids: [...mine, ...extra].filter((id) => tier(id) === t) }))
+        .filter((r) => r.ids.length);
+    const room = s.fit.h - 124 - 260 - 122 - 18 * 2 - 20;
     let cols = 5,
       wide,
       tall;
     for (; ; cols++) {
       wide = Math.floor((920 - 10 * (cols - 1)) / cols);
       tall = wide + 44;
-      const lines = rows.reduce((n, r) => n + Math.ceil(r[1].length / cols), 0);
+      const lines = rows.reduce((n, r) => n + Math.ceil(r.ids.length / cols), 0);
       if (cols === 12 || lines * (tall + 10) + rows.length * 4 <= room) break;
     }
-    const tile = (id) => {
+    const votes = {};
+    (this.he(s.hero).builds || []).forEach((b) => b.items.forEach((id) => (votes[id] = (votes[id] || 0) + b.m)));
+    const liked = Object.keys(votes)
+      .filter((id) => this.II[id] !== undefined && !this.it(id).lim && !mine.includes(id) && !extra.includes(id))
+      .sort((a, b) => votes[b] - votes[a]);
+    const WANT = [
+      ['damage', 'More damage'],
+      ['survival', 'Stay alive'],
+      ['mobility', 'Move faster'],
+      ['control', 'Control'],
+      ['shred', 'Kill tanks'],
+    ];
+    const tile = (id, want) => {
       const got = s.bought.includes(id),
-        r = many.find((x) => threats[x.k][3].includes(id));
+        vs = !got && against[id];
       return this.tile(id, {
         got: got + '',
         o: got ? 0.28 : 1,
-        mark: got ? '✓' : r ? 'vs ' + r.name : null,
-        markBg: r && !got ? '#d99a3c' : '#191918',
-        markFg: r && !got ? '#191918' : '#f1e4c8',
-        ring: r && !got ? '3px #d99a3c' : '0px transparent',
+        c: want ? '#2b2926' : this.tint(id),
+        ink: want ? '#e9dfcb' : '#191918',
+        mark: got ? '✓' : vs || want || null,
+        markBg: vs ? '#d99a3c' : want ? '#f1e4c8' : '#191918',
+        markFg: vs || want ? '#191918' : '#f1e4c8',
+        ring: vs ? '3px #d99a3c' : want ? '1px #6d6759' : '0px transparent',
         cross: () =>
           this.setState(
             got ? { bought: s.bought.filter((x) => x !== id), build: [id, ...s.build] } : { bought: [...s.bought, id], build: s.build.filter((x) => x !== id) },
           ),
       });
     };
-    return { empty: !rows.length, cols, wide, tall, font: cols < 7 ? 19 : 16, rows: rows.map(([cost, ids]) => ({ cost, items: ids.map(tile) })) };
+    const items = ({ t, ids }) => {
+      const out = ids.map((id) => tile(id)),
+        used = [];
+      WANT.forEach(([need, label]) => {
+        const id = liked.find((x) => tier(x) === t && !used.includes(x) && hits(this.it(x), need));
+        if (!id || out.length % cols === 0 || used.length > 2) return;
+        used.push(id);
+        out.push(tile(id, label));
+      });
+      return out;
+    };
+    return {
+      empty: !mine.length,
+      cols,
+      wide,
+      tall,
+      font: cols < 7 ? 19 : 16,
+      small: cols < 7 ? 18 : 15,
+      rows: rows.map((r) => ({ cost: r.cost, items: items(r) })),
+    };
   }
   renderVals() {
     const s = this.state,
@@ -396,9 +439,13 @@ class App extends View.Component {
     const NEED = [
       ['defense', 'Resist damage', /\b(resistance(?! shred)|defense|parry)\b/i],
       ['antiheal', 'Stop healing', /\banti heal\b/i],
-      ['mobility', 'Move / escape', /\b(mobility|stamina|escape|stealth)\b/i],
+      ['mobility', 'Move / escape', /(?<!slow )\b(mobility|stamina|escape|stealth)\b/i],
       ['cleanse', 'Remove debuffs', /\b(cleanse|dispel|debuff resistance|crowd control immunity)\b/i],
-      ['control', 'Control enemies', /\b(crowd control|slow|silence|disarm|stun|fire rate reduction|spirit power reduction)\b/i],
+      [
+        'control',
+        'Control enemies',
+        /(?<!(resistance|barrier) )\b(crowd control|slow(?! resistance)|silence|disarm|stun|fire rate reduction|spirit power reduction)\b/i,
+      ],
       ['survival', 'Stay alive', /\b(health(?! cost)|barrier|survival|invulnerability)\b/i],
       [
         'damage',
@@ -410,16 +457,16 @@ class App extends View.Component {
     const needOf = (id) => NEED.find((n) => n[0] === id),
       hits = (x, id) => needOf(id)[2].test(x.tags || '');
     const TH = [
-      ['heal', 'Healing', 'heal', ['healbane', 'toxic-bullets', 'decay']],
-      ['gun', 'Gunfire', 'use guns', ['bullet-resilience', 'metal-skin']],
-      ['spirit', 'Spirit', 'deal spirit damage', ['spirit-resilience', 'spellbreaker']],
-      ['stun', 'Stuns', 'stun', ['dispel-magic', 'unstoppable']],
-      ['dive', 'Divers', 'dive', ['warp-stone', 'extra-stamina']],
+      ['heal', 'Healing', 'healers', ['healbane', 'toxic-bullets', 'decay']],
+      ['gun', 'Gunfire', 'guns', ['bullet-resilience', 'metal-skin']],
+      ['spirit', 'Spirit', 'spirit', ['spirit-resilience', 'spellbreaker']],
+      ['stun', 'Stuns', 'stuns', ['dispel-magic', 'unstoppable']],
+      ['dive', 'Divers', 'divers', ['warp-stone', 'extra-stamina']],
     ];
     const has = (id) => s.build.includes(id) || s.bought.includes(id);
-    const rank = TH.map(([id, name, verb, items], k) => {
+    const rank = TH.map(([id, name, label, items], k) => {
       const from = s.foes.filter((f) => this.kinds(this.he(f)).includes(id));
-      return { id, name, verb, k, from, item: items.find((x) => !s.bought.includes(x)) || items[0], done: items.some(has) };
+      return { id, name, label, k, from, item: items.find((x) => !s.bought.includes(x)) || items[0], done: items.some(has) };
     });
     const many = rank.filter((r) => r.from.length > 1);
     const v = { fit: s.fit, q: s.q, setQ: (e) => this.setState({ q: e.target.value }), sheet: null, menu: null };
@@ -469,19 +516,7 @@ class App extends View.Component {
     });
     v.pickFoes = () => this.push({ type: 'pick', who: 'foes' });
     v.pickAllies = () => this.push({ type: 'pick', who: 'allies' });
-    // What two or more enemies call for: shown above the buy order, or marked in it once the build has it.
-    v.counters = many
-      .filter((r) => !r.done)
-      .sort((a, b) => b.from.length - a.from.length || a.k - b.k)
-      .slice(0, 3)
-      .map((r) => ({
-        item: this.it(r.item).n,
-        text: r.from.length + ' enemies ' + r.verb,
-        p: this.ip(r.item),
-        add: () => this.first(r.item),
-      }));
-    v.hasCounters = v.counters.length > 0;
-    v.order = this.order(s, many, TH, v.hasCounters);
+    v.order = this.order(s, many, TH, hits);
     v.openBuild = () => this.push({ type: 'build' });
     v.openBuilds = () => this.push({ type: 'hero', id: s.hero, view: 'builds' });
     v.goItems = () => this.setState({ tab: 'items', stack: [] });
