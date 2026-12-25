@@ -353,22 +353,32 @@ class App extends View.Component {
     return { body, fw, fh, fx: Math.round((1080 - fw) / 2), fy: Math.round((room - 30 - fh) * 0.6) };
   }
   // The whole build on Match, one row per price: with 1,600 souls you look at the 1600 row. Nothing has to be clicked
-  // to keep it right. Items the enemy team calls for join their row in amber; space left over in a row shows what this
-  // hero's other builds buy there, labelled by what it is for. Tiles are as large as the window allows while the hero
-  // above keeps at least 260 px.
-  order(s, many, threats, hits) {
+  // to keep it right. Counters carry "vs" and the faces they beat: any build item that does the job, then the fewest
+  // extra items that leave no enemy unanswered. Space left over in a row shows what this hero's other builds buy there,
+  // with an icon for what it adds. Tiles are as large as the window allows while the hero above keeps at least 330 px.
+  order(s, hits) {
     const mine = [...s.bought, ...s.build],
+      beats = {},
       against = {};
-    many.forEach((r) => {
-      const id = threats[r.k][3].filter((x) => mine.includes(x))[0] || r.item;
-      against[id] = against[id] || 'vs ' + r.from.length + ' ' + r.label;
-    });
+    s.foes.forEach((f) => this.he(f).vs.items.forEach(([id]) => (beats[id] = [...(beats[id] || []), f])));
+    let open = s.foes;
+    const use = (id) => {
+      against[id] = beats[id];
+      open = open.filter((f) => !beats[id].includes(f));
+    };
+    mine.filter((id) => beats[id]).forEach(use);
+    while (open.length) {
+      const left = (id) => beats[id].filter((f) => open.includes(f)).length,
+        best = Object.keys(beats).sort((a, b) => left(b) - left(a) || this.it(a).cost - this.it(b).cost)[0];
+      if (!best || !left(best)) break;
+      use(best);
+    }
     const extra = Object.keys(against).filter((id) => !mine.includes(id)),
       tier = (id) => Math.min(this.it(id).t, 4),
       rows = [1, 2, 3, 4]
         .map((t) => ({ t, cost: [800, 1600, 3200, 6400][t - 1], ids: [...mine, ...extra].filter((id) => tier(id) === t) }))
         .filter((r) => r.ids.length);
-    const room = s.fit.h - 124 - 260 - 122 - 18 * 2 - 20;
+    const room = s.fit.h - 124 - 330 - 122 - 18 * 2 - 20;
     let cols = 5,
       wide,
       tall;
@@ -383,24 +393,30 @@ class App extends View.Component {
     const liked = Object.keys(votes)
       .filter((id) => this.II[id] !== undefined && !this.it(id).lim && !mine.includes(id) && !extra.includes(id))
       .sort((a, b) => votes[b] - votes[a]);
+    // What an optional item adds, and its picture on the icon sheet. Damage shows bullets or the spirit star.
     const WANT = [
-      ['damage', 'More damage'],
-      ['survival', 'Stay alive'],
-      ['mobility', 'Move faster'],
-      ['control', 'Control'],
-      ['shred', 'Kill tanks'],
+      ['damage', 'more damage', 12, 23],
+      ['survival', 'stay alive', 5],
+      ['mobility', 'move faster', 2],
+      ['control', 'slow or stop enemies', 4],
+      ['shred', 'break armour', 7],
     ];
+    const spirit = (id) => /\bspirit\b/i.test(this.it(id).tags) && !/\b(weapon|bullet|fire rate|headshot)\b/i.test(this.it(id).tags);
     const tile = (id, want) => {
       const got = s.bought.includes(id),
-        vs = !got && against[id];
+        vs = !got && against[id],
+        face = vs ? Math.min(40, Math.floor((wide - 36 + 7 * (vs.length - 1)) / vs.length)) : 0;
       return this.tile(id, {
         got: got + '',
         o: got ? 0.28 : 1,
         c: want ? '#2b2926' : this.tint(id),
         ink: want ? '#e9dfcb' : '#191918',
-        mark: got ? '✓' : vs || want || null,
-        markBg: vs ? '#d99a3c' : want ? '#f1e4c8' : '#191918',
-        markFg: vs || want ? '#191918' : '#f1e4c8',
+        say: this.it(id).n + (got ? ', bought' : vs ? ', against ' + vs.map((f) => this.he(f).name).join(', ') : want ? ', ' + want[1] : ''),
+        mark: got ? '✓' : null,
+        vs: !!vs,
+        faces: (vs || []).map((f, i) => ({ p: this.card(f).hd, w: face, gap: i ? -7 : 0 })),
+        plus: !!want,
+        icon: want ? this.up(want[3] && spirit(id) ? want[3] : want[2]) : null,
         ring: vs ? '3px #d99a3c' : want ? '1px #6d6759' : '0px transparent',
         cross: () =>
           this.setState(
@@ -411,11 +427,11 @@ class App extends View.Component {
     const items = ({ t, ids }) => {
       const out = ids.map((id) => tile(id)),
         used = [];
-      WANT.forEach(([need, label]) => {
-        const id = liked.find((x) => tier(x) === t && !used.includes(x) && hits(this.it(x), need));
+      WANT.forEach((want) => {
+        const id = liked.find((x) => tier(x) === t && !used.includes(x) && hits(this.it(x), want[0]));
         if (!id || out.length % cols === 0 || used.length > 2) return;
         used.push(id);
-        out.push(tile(id, label));
+        out.push(tile(id, want));
       });
       return out;
     };
@@ -425,7 +441,7 @@ class App extends View.Component {
       wide,
       tall,
       font: cols < 7 ? 19 : 16,
-      small: cols < 7 ? 18 : 15,
+
       rows: rows.map((r) => ({ cost: r.cost, items: items(r) })),
     };
   }
@@ -457,18 +473,17 @@ class App extends View.Component {
     const needOf = (id) => NEED.find((n) => n[0] === id),
       hits = (x, id) => needOf(id)[2].test(x.tags || '');
     const TH = [
-      ['heal', 'Healing', 'healers', ['healbane', 'toxic-bullets', 'decay']],
-      ['gun', 'Gunfire', 'guns', ['bullet-resilience', 'metal-skin']],
-      ['spirit', 'Spirit', 'spirit', ['spirit-resilience', 'spellbreaker']],
-      ['stun', 'Stuns', 'stuns', ['dispel-magic', 'unstoppable']],
-      ['dive', 'Divers', 'divers', ['warp-stone', 'extra-stamina']],
+      ['heal', 'Healing', ['healbane', 'toxic-bullets', 'decay']],
+      ['gun', 'Gunfire', ['bullet-resilience', 'metal-skin']],
+      ['spirit', 'Spirit', ['spirit-resilience', 'spellbreaker']],
+      ['stun', 'Stuns', ['dispel-magic', 'unstoppable']],
+      ['dive', 'Divers', ['warp-stone', 'extra-stamina']],
     ];
     const has = (id) => s.build.includes(id) || s.bought.includes(id);
-    const rank = TH.map(([id, name, label, items], k) => {
+    const rank = TH.map(([id, name, items]) => {
       const from = s.foes.filter((f) => this.kinds(this.he(f)).includes(id));
-      return { id, name, label, k, from, item: items.find((x) => !s.bought.includes(x)) || items[0], done: items.some(has) };
+      return { id, name, from, item: items.find((x) => !s.bought.includes(x)) || items[0], done: items.some(has) };
     });
-    const many = rank.filter((r) => r.from.length > 1);
     const v = { fit: s.fit, q: s.q, setQ: (e) => this.setState({ q: e.target.value }), sheet: null, menu: null };
     const m = this.full(s.hero),
       mh = this.he(s.hero);
@@ -516,7 +531,7 @@ class App extends View.Component {
     });
     v.pickFoes = () => this.push({ type: 'pick', who: 'foes' });
     v.pickAllies = () => this.push({ type: 'pick', who: 'allies' });
-    v.order = this.order(s, many, TH, hits);
+    v.order = this.order(s, hits);
     v.openBuild = () => this.push({ type: 'build' });
     v.openBuilds = () => this.push({ type: 'hero', id: s.hero, view: 'builds' });
     v.goItems = () => this.setState({ tab: 'items', stack: [] });

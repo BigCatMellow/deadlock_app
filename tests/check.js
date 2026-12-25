@@ -61,10 +61,10 @@ const server = http.createServer((q, r) => {
   assert.equal(s.hero, 'vyper'); assert.equal(s.foes.length, 6);
   const first = s.build[0];
   const tiles = p.locator('.tile[aria-pressed]');
-  const shown = await tiles.evaluateAll((l) => l.map((e) => [e.title, e.lastElementChild.textContent]));
+  const shown = await tiles.evaluateAll((l) => l.map((e) => [e.title, e.getAttribute('aria-label')]));
   const names = await p.evaluate((ids) => ids.map((i) => DLDATA.items.find((x) => x.id === i).n), s.build);
   assert.ok(names.every((n) => shown.some((x) => x[0] === n)), 'Match shows the whole build');
-  assert.ok(shown.some((x) => /^vs \d /.test(x[1])), 'Match labels an item against the enemy team');
+  for (const n of ['Haze', 'Seven', 'Ivy', 'Abrams', 'Lash', 'Vindicta']) assert.ok(shown.some((x) => /, against /.test(x[1]) && x[1].includes(n)), 'an item answers ' + n);
   assert.ok(shown.every((x) => names.includes(x[0]) || x[0] !== x[1]), 'every item outside the build says what it is for');
   await tiles.first().click();
   assert.deepEqual((await p.saved()).bought, [first]);
