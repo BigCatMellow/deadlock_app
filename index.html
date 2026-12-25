@@ -27,8 +27,9 @@
 <div style="position:absolute;inset:0 0 124px;display:flex;flex-direction:column;gap:18px">
   <div style="position:relative;flex:1 1 0;min-height:0;overflow:hidden;background:{{ me.dark }}">
     <div key="{{ me.fig }}" style="position:absolute;left:0;top:{{ me.off }}px;width:1080px;height:1160px;-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)"><img src="{{ me.scene }}" alt="" style="position:absolute;left:0;top:0;width:1080px;height:1160px"><img src="{{ me.fig }}" alt="{{ me.name }}" style="position:absolute;left:40px;top:60px;width:1000px;height:1100px;object-fit:contain;object-position:center bottom"></div>
-    <div style="position:absolute;inset:auto 0 0;height:420px;background:linear-gradient(transparent,#141413 92%)"></div>
+    <div style="position:absolute;inset:auto 0 0;height:min(420px,58%);background:linear-gradient(transparent,#141413 92%)"></div>
     <div style="position:absolute;top:24px;right:24px;display:flex;gap:12px">
+      <button class="btn" onclick="{{ openBuild }}" style="height:64px;padding:0 24px;background:#191918cc;font-size:21px">Edit build</button>
       <button class="btn" onclick="{{ openSearch }}" aria-label="Search" style="width:64px;height:64px;background:#191918cc;display:flex;align-items:center;justify-content:center"><span class="ui" style="width:30px;height:30px;background-position:{{ ic.search }}"></span></button>
       <button class="btn" onclick="{{ toggleMe }}" aria-label="Match menu" style="width:64px;height:64px;background:#191918cc;font-size:30px;line-height:1">⋯</button>
     </div>
@@ -47,36 +48,12 @@
       <button class="btn" onclick="{{ pickFoes }}" aria-label="Edit enemies" title="Edit enemies" style="height:122px;display:flex;align-items:center;justify-content:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#f1e4c8" stroke-width="2" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg></button>
     </div>
 
-    <x-if value="{{ hasTip }}">
-    <div style="display:flex;align-items:center;gap:16px;background:#3a2a10;border:1px solid #d99a3c;border-radius:4px;padding:10px 12px;height:84px;box-sizing:border-box">
-      <button onclick="{{ tip.look }}" aria-label="{{ tip.item }}" style="display:flex;align-items:center;gap:16px;flex:1;min-width:0"><span class="it" style="width:62px;height:62px;border-radius:3px;background-color:{{ tip.bg }};background-position:{{ tip.p }}"></span><span style="font-size:25px;font-weight:700;color:#ffd796">{{ tip.text }}</span></button>
-      <button class="btn" onclick="{{ tip.add }}" style="height:60px;padding:0 24px;background:#d99a3c;color:#191918;border-color:#d99a3c;font-size:21px">Buy next</button>
-      <button onclick="{{ tip.hide }}" aria-label="Dismiss" style="width:52px;height:60px;text-align:center;font-size:26px;color:#ffd796">✕</button>
-    </div>
+    <x-if value="{{ hasCounters }}">
+    <div style="display:grid;grid-template-columns:repeat({{ counters.length }},minmax(0,1fr));gap:10px"><x-for list="{{ counters }}" as="t"><button onclick="{{ t.add }}" title="Add {{ t.item }}" style="display:flex;align-items:center;gap:14px;background:#3a2a10;border:1px solid #d99a3c;border-radius:4px;padding:8px 10px;height:88px;box-sizing:border-box"><span class="it" style="width:70px;height:70px;flex:none;border-radius:3px;background-position:{{ t.p }}"></span><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:23px;font-weight:700;line-height:1.05;color:#ffd796">{{ t.item }}</span><span style="font-size:19px;color:#d8cfbb">{{ t.text }}</span></span></button></x-for></div>
     </x-if>
 
-    <x-if value="{{ hasNext }}">
-    <div style="display:flex;gap:28px;background:#201f1d;border:2px solid {{ me.c }};border-radius:6px;padding:24px">
-      <button class="it" onclick="{{ next.look }}" aria-label="{{ next.n }} details" style="flex:none;width:292px;height:292px;border-radius:4px;background-color:{{ next.c }};background-position:{{ next.p }}"></button>
-      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px">
-        <div class="cap" style="display:flex;justify-content:space-between;font-size:20px;color:#c9c1b0"><span>{{ next.why }}</span><span style="color:#7fe0c4">{{ next.cost }}</span></div>
-        <div style="font-size:54px;font-weight:800;line-height:1.02;color:#f1e4c8">{{ next.n }}</div>
-        <div style="font-size:24px;color:#d8cfbb">{{ next.line }}</div>
-        <div style="flex:1"></div>
-        <div style="display:flex;gap:12px"><button class="btn hue" onclick="{{ next.buy }}" style="flex:1;height:88px;font-size:32px">✓ I bought it</button><button class="btn" onclick="{{ next.skip }}" style="width:132px;height:88px;font-size:22px">Skip</button></div>
-      </div>
-    </div>
-    </x-if>
-    <x-if value="{{ noNext }}"><button class="btn" onclick="{{ openBuilds }}" style="height:344px;font-size:34px">Pick a build</button></x-if>
-
-    <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px">
-      <x-for list="{{ then }}" as="i"><x-use part="tile"></x-use></x-for>
-      <button class="btn" onclick="{{ openBuild }}" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px"><span style="font-size:34px;font-weight:800">{{ moreCount }}</span><span style="font-size:18px">Full build</span></button>
-    </div>
-
-    <div style="display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;padding-bottom:20px">
-      <x-for list="{{ needs }}" as="n"><button class="btn" onclick="{{ n.sheet }}" style="height:110px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px"><span class="ui" style="width:42px;height:42px;filter:brightness(0) invert(.92);background-position:{{ n.p }}"></span><span style="font-size:16px;line-height:1.05;text-align:center">{{ n.n }}</span></button></x-for>
-    </div>
+    <x-if value="{{ order.empty }}"><button class="btn" onclick="{{ openBuilds }}" style="height:344px;font-size:34px">Pick a build</button></x-if>
+    <div style="display:flex;flex-direction:column;gap:14px;padding-bottom:20px"><x-for list="{{ order.rows }}" as="r"><div style="display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px"><span style="font-size:33px;font-weight:800;line-height:1;padding-top:8px;color:#7fe0c4">{{ r.cost }}</span><div style="display:grid;grid-template-columns:repeat({{ order.cols }},minmax(0,1fr));gap:10px"><x-for list="{{ r.items }}" as="i"><button class="tile" onclick="{{ i.cross }}" oncontextmenu="{{ i.quick }}" aria-pressed="{{ i.got }}" title="{{ i.n }}" style="position:relative;display:flex;flex-direction:column;border-radius:4px;overflow:hidden;height:{{ order.tall }}px;background:{{ i.c }};opacity:{{ i.o }};box-shadow:0 0 0 {{ i.ring }}"><span class="it" style="width:100%;height:{{ order.wide }}px;background-position:{{ i.p }}"></span><span style="flex:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 3px;font-size:{{ order.font }}px;font-weight:700;line-height:1;color:#191918">{{ i.n }}</span><x-if value="{{ i.mark }}"><span style="position:absolute;top:5px;left:5px;background:{{ i.markBg }};color:{{ i.markFg }};border-radius:3px;font-size:18px;font-weight:700;padding:3px 8px">{{ i.mark }}</span></x-if></button></x-for></div></div></x-for></div>
   </div>
 </div>
 </x-if>

@@ -1,6 +1,6 @@
 // All app state and behaviour. renderVals() returns everything index.html shows.
 const SAVE = 'deadlock-app-1';
-const KEEP = ['tab', 'hero', 'pn', 'foes', 'allies', 'build', 'bought', 'why', 'hidden', 'color', 'still', 'splash', 'intro', 'sound'];
+const KEEP = ['tab', 'hero', 'pn', 'foes', 'allies', 'build', 'bought', 'color', 'still', 'splash', 'intro', 'sound'];
 const FULL_SITE = 'https://bigcatmellow.github.io/deadlock/';
 
 class App extends View.Component {
@@ -29,8 +29,6 @@ class App extends View.Component {
       allies: [hero],
       build: this.plan(hero, 0),
       bought: [],
-      why: {},
-      hidden: [],
       stack: [{ type: 'pick', who: 'me', first: true }],
       menu: null,
       color: 'Orange',
@@ -140,8 +138,6 @@ class App extends View.Component {
       pn,
       build: this.plan(id, pn),
       bought: [],
-      why: {},
-      hidden: [],
       foes: s.foes.filter((x) => x !== id),
       allies: [id, ...s.allies.filter((x) => x !== s.hero && x !== id)].slice(0, 6),
     };
@@ -200,7 +196,7 @@ class App extends View.Component {
   }
   say(x, o, change) {
     const s = this.state,
-      snap = { hero: s.hero, pn: s.pn, foes: s.foes, allies: s.allies, build: s.build, bought: s.bought, why: s.why, hidden: s.hidden };
+      snap = { hero: s.hero, pn: s.pn, foes: s.foes, allies: s.allies, build: s.build, bought: s.bought };
     clearTimeout(this.timer);
     this.timer = setTimeout(() => this.setState({ toast: null }), 5000);
     this.setState({ ...(change || {}), menu: null, toast: { key: Date.now(), bg: '#d8cfbb', x, undo: !!change, snap, ...(o || {}) } });
@@ -211,18 +207,15 @@ class App extends View.Component {
   edit(p) {
     this.setState((s) => ({ stack: [...s.stack.slice(0, -1), { ...s.stack[s.stack.length - 1], ...p }] }));
   }
-  first(id, why) {
+  // Into the build at the front of its price row, new or already there.
+  first(id) {
     const s = this.state;
     if (s.bought.includes(id)) return this.say(this.it(id).n + ' is already bought', { p: this.ip(id), bg: this.tint(id) });
     this.say(
-      this.it(id).n + ' is next',
+      this.it(id).n + (s.build.includes(id) ? ' moved to the front' : ' added'),
       { p: this.ip(id), bg: this.tint(id) },
-      { build: [id, ...s.build.filter((x) => x !== id)], why: { ...s.why, [id]: why || '' } },
+      { build: [id, ...s.build.filter((x) => x !== id)] },
     );
-  }
-  add(id) {
-    const s = this.state;
-    this.say(this.it(id).n + ' added', { p: this.ip(id), bg: this.tint(id) }, { build: [...s.build.filter((x) => x !== id), id] });
   }
   drop(id) {
     const s = this.state;
@@ -230,14 +223,6 @@ class App extends View.Component {
       this.it(id).n + ' removed',
       { p: this.ip(id), bg: this.tint(id) },
       { build: s.build.filter((x) => x !== id), bought: s.bought.filter((x) => x !== id) },
-    );
-  }
-  buy(id) {
-    const s = this.state;
-    this.say(
-      this.it(id).n + ' bought',
-      { p: this.ip(id), bg: this.tint(id) },
-      { build: s.build.filter((x) => x !== id), bought: [...s.bought.filter((x) => x !== id), id] },
     );
   }
   short(h) {
@@ -323,12 +308,12 @@ class App extends View.Component {
       p: this.ip(id),
       c: this.tint(id),
       o: 1,
-      mark: got ? '✓' : q === 0 ? 'Next' : q > 0 ? q + 1 + '' : null,
+      mark: got ? '✓' : q >= 0 ? 'In build' : null,
       look: () => this.push({ type: 'item', id }),
       quick: (e) => {
         if (e && e.preventDefault) e.preventDefault();
         if (got || q >= 0) this.drop(id);
-        else this.add(id);
+        else this.first(id);
       },
       ...(o || {}),
     };
@@ -367,6 +352,40 @@ class App extends View.Component {
       fh = Math.round(h.fig[1] * k);
     return { body, fw, fh, fx: Math.round((1080 - fw) / 2), fy: Math.round((room - 30 - fh) * 0.6) };
   }
+  // The whole build on Match, one row per price: with 1,600 souls you look at the 1600 row. Nothing has to be clicked
+  // to keep it right. Tiles are as large as the window allows while the hero above keeps at least 260 px.
+  order(s, many, threats, counters) {
+    const rows = [1, 2, 3, 4]
+      .map((t) => [[800, 1600, 3200, 6400][t - 1], [...s.bought, ...s.build].filter((id) => Math.min(this.it(id).t, 4) === t)])
+      .filter((r) => r[1].length);
+    const room = s.fit.h - 124 - 260 - 122 - (counters ? 106 : 0) - 18 * 2 - 20;
+    let cols = 5,
+      wide,
+      tall;
+    for (; ; cols++) {
+      wide = Math.floor((920 - 10 * (cols - 1)) / cols);
+      tall = wide + 44;
+      const lines = rows.reduce((n, r) => n + Math.ceil(r[1].length / cols), 0);
+      if (cols === 12 || lines * (tall + 10) + rows.length * 4 <= room) break;
+    }
+    const tile = (id) => {
+      const got = s.bought.includes(id),
+        r = many.find((x) => threats[x.k][3].includes(id));
+      return this.tile(id, {
+        got: got + '',
+        o: got ? 0.28 : 1,
+        mark: got ? '✓' : r ? 'vs ' + r.name : null,
+        markBg: r && !got ? '#d99a3c' : '#191918',
+        markFg: r && !got ? '#191918' : '#f1e4c8',
+        ring: r && !got ? '3px #d99a3c' : '0px transparent',
+        cross: () =>
+          this.setState(
+            got ? { bought: s.bought.filter((x) => x !== id), build: [id, ...s.build] } : { bought: [...s.bought, id], build: s.build.filter((x) => x !== id) },
+          ),
+      });
+    };
+    return { empty: !rows.length, cols, wide, tall, font: cols < 7 ? 19 : 16, rows: rows.map(([cost, ids]) => ({ cost, items: ids.map(tile) })) };
+  }
   renderVals() {
     const s = this.state,
       top = s.stack[s.stack.length - 1],
@@ -402,14 +421,14 @@ class App extends View.Component {
       const from = s.foes.filter((f) => this.kinds(this.he(f)).includes(id));
       return { id, name, verb, k, from, item: items.find((x) => !s.bought.includes(x)) || items[0], done: items.some(has) };
     });
-    const t = rank.filter((r) => r.from.length > 1 && !r.done && !s.hidden.includes(r.id)).sort((a, b) => b.from.length - a.from.length || a.k - b.k)[0];
+    const many = rank.filter((r) => r.from.length > 1);
     const v = { fit: s.fit, q: s.q, setQ: (e) => this.setState({ q: e.target.value }), sheet: null, menu: null };
     const m = this.full(s.hero),
       mh = this.he(s.hero);
     v.me = {
       ...m,
       vars: this.theme(mh),
-      off: -Math.max(0, Math.min((mh.y || 0) - 90, 440)),
+      off: -Math.max(0, Math.min((mh.y || 0) - 20, 440)),
       open: () => this.push({ type: 'hero', id: s.hero, view: 'kit' }),
       ab: mh.ab.map((a, k) => ({
         n: a.n,
@@ -450,34 +469,19 @@ class App extends View.Component {
     });
     v.pickFoes = () => this.push({ type: 'pick', who: 'foes' });
     v.pickAllies = () => this.push({ type: 'pick', who: 'allies' });
-    v.hasTip = !!t;
-    v.tip = t
-      ? {
-          text: t.from.length + ' enemies ' + t.verb + ': ' + this.it(t.item).n,
-          item: this.it(t.item).n,
-          p: this.ip(t.item),
-          bg: this.tint(t.item),
-          look: () => this.push({ type: 'item', id: t.item }),
-          add: () => this.first(t.item, 'Against ' + t.name.toLowerCase()),
-          hide: () => this.setState({ hidden: [...s.hidden, t.id] }),
-        }
-      : {};
-    const nx = s.build[0],
-      N = this.it(nx);
-    v.hasNext = !!nx;
-    v.noNext = !nx;
-    v.next = nx
-      ? {
-          ...this.tile(nx),
-          cost: soul(N.cost),
-          why: s.why[nx] || 'Buy next',
-          line: N.e,
-          buy: () => this.buy(nx),
-          skip: () => this.say(N.n + ' moved back', { p: this.ip(nx), bg: this.tint(nx) }, { build: [...s.build.slice(1, 4), nx, ...s.build.slice(4)] }),
-        }
-      : {};
-    v.then = s.build.slice(1, 7).map((id) => this.tile(id, { mark: null }));
-    v.moreCount = s.build.length + s.bought.length + '';
+    // What two or more enemies call for: shown above the buy order, or marked in it once the build has it.
+    v.counters = many
+      .filter((r) => !r.done)
+      .sort((a, b) => b.from.length - a.from.length || a.k - b.k)
+      .slice(0, 3)
+      .map((r) => ({
+        item: this.it(r.item).n,
+        text: r.from.length + ' enemies ' + r.verb,
+        p: this.ip(r.item),
+        add: () => this.first(r.item),
+      }));
+    v.hasCounters = v.counters.length > 0;
+    v.order = this.order(s, many, TH, v.hasCounters);
     v.openBuild = () => this.push({ type: 'build' });
     v.openBuilds = () => this.push({ type: 'hero', id: s.hero, view: 'builds' });
     v.goItems = () => this.setState({ tab: 'items', stack: [] });
@@ -593,8 +597,6 @@ class App extends View.Component {
               {
                 foes: [],
                 allies: [s.hero],
-                hidden: [],
-                why: {},
                 build: this.plan(s.hero, s.pn || 0),
                 bought: [],
                 tab: 'match',
@@ -668,9 +670,9 @@ class App extends View.Component {
         ans: h.vs.items.map(([i, x]) => ({
           ...this.tile(i),
           x,
-          lab: s.bought.includes(i) ? '✓ Bought' : s.build[0] === i ? 'Next' : 'Buy next',
-          cls: s.build[0] === i || s.bought.includes(i) ? '' : 'pri',
-          add: () => this.first(i, 'Against ' + h.name),
+          lab: s.bought.includes(i) ? '✓ Bought' : s.build.includes(i) ? 'In build' : 'Add to build',
+          cls: s.build.includes(i) || s.bought.includes(i) ? '' : 'pri',
+          add: () => (s.build.includes(i) || s.bought.includes(i) ? this.push({ type: 'item', id: i }) : this.first(i)),
         })),
         builds: h.builds.map((b, n) => ({
           n: b.n,
@@ -731,17 +733,13 @@ class App extends View.Component {
         cost: soul(x.cost),
         secs,
         acts: [
-          got
-            ? { n: '✓ Bought', cls: '', go: v.back }
-            : q === 0
-              ? { n: '✓ I bought it', cls: 'pri', go: () => this.buy(id) }
-              : { n: 'Buy next', cls: 'pri', go: () => this.first(id) },
-          got || q >= 0 ? { n: 'Remove', cls: '', go: () => this.drop(id) } : { n: 'Add to build', cls: '', go: () => this.add(id) },
+          ...(got || q >= 0 ? [{ n: 'Remove', cls: '', go: () => this.drop(id) }] : [{ n: 'Add to build', cls: 'pri', go: () => this.first(id) }]),
+          ...(q >= 0 && s.build.find((i) => this.it(i).t === x.t) !== id ? [{ n: 'Buy earlier', cls: 'pri', go: () => this.first(id) }] : []),
         ],
       };
     }
     if (T === 'build') {
-      const grp = (n, ids) => ({ n, cost: soul(ids.reduce((c, i) => c + (this.it(i).cost || 0), 0)), items: ids.map((i) => this.tile(i)) });
+      const grp = (n, ids) => ({ n, cost: soul(ids.reduce((c, i) => c + (this.it(i).cost || 0), 0)), items: ids.map((i) => this.tile(i, { mark: null })) });
       const by = (a, b) => s.build.filter((i) => this.it(i).t >= a && this.it(i).t <= b);
       v.B = {
         groups: [

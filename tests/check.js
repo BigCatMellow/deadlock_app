@@ -60,13 +60,13 @@ const server = http.createServer((q, r) => {
   let s = await p.saved();
   assert.equal(s.hero, 'vyper'); assert.equal(s.foes.length, 6);
   const first = s.build[0];
-  await p.tap('✓ I bought it');
+  const tiles = p.locator('.tile[aria-pressed]');
+  assert.equal(await tiles.count(), s.build.length, 'Match shows the whole build');
+  await tiles.first().click();
   assert.deepEqual((await p.saved()).bought, [first]);
   await fits(p, 'bought');
-  await p.tap('Undo');
-  assert.equal((await p.saved()).bought.length, 0);
-  await p.tap('Skip');
-  assert.notEqual((await p.saved()).build[0], first);
+  await tiles.first().click();
+  assert.deepEqual((await p.saved()), s, 'a second click takes it back');
   await p.tap('Haze'); await p.tap('Remove enemy');
   assert.equal((await p.saved()).foes.length, 5);
   await p.keyboard.press('Escape');
@@ -116,7 +116,7 @@ const server = http.createServer((q, r) => {
     for (const n of ['Haze', 'Seven', 'Ivy', 'Abrams', 'Lash', 'Vindicta']) await p.tap(n);
     await fits(p, at + 'pick'); await p.tap('Done'); await fits(p, at + 'match');
     await p.tap('Haze'); await fits(p, at + 'against'); await close();
-    await p.locator('button', { hasText: 'Full build' }).click(); await fits(p, at + 'build'); await close();
+    await p.tap('Edit build'); await fits(p, at + 'build'); await close();
     for (const n of ['Heroes', 'Items', 'Team']) { await p.tap(n); await fits(p, at + n); }
     await p.tap('Edit team'); await fits(p, at + 'pick team');
     await p.locator('[role=dialog] [title*=" · "]').first().click(); assert.equal((await p.saved()).allies.length, 2); await p.tap('Done');
