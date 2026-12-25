@@ -1,0 +1,120 @@
+// Opens the app in Chromium, plays through a match, then checks every screen fits.
+//   npm i --no-save playwright && node tests/check.js [folder for screenshots]
+const { chromium } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert');
+const root = path.join(__dirname, '..'), out = process.argv[2];
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
+const server = http.createServer((q, r) => {
+  const f = path.join(root, decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/\/$/, '/index.html'));
+  fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': TYPES[path.extname(f)] || 'text/plain' }); r.end(e ? '' : d); });
+});
+
+(async () => {
+  await new Promise((ok) => server.listen(0, ok));
+  const url = `http://localhost:${server.address().port}/`;
+  const browser = await chromium.launch();
+  const problems = [];
+  const open = async (w, h) => {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce' });
+    const p = await ctx.newPage();
+    p.on('pageerror', (e) => problems.push('error: ' + e.message));
+    p.on('response', (r) => r.status() >= 400 && problems.push('missing: ' + r.url()));
+    p.on('request', (r) => r.url().startsWith(url) || problems.push('outside request: ' + r.url()));
+    await p.goto(url);
+    p.saved = () => p.evaluate(() => JSON.parse(localStorage.getItem('deadlock-app-1')));
+    p.tap = (name, exact = true) => p.getByRole('button', { name, exact }).last().click({ timeout: 4000 });
+    return p;
+  };
+  // Nothing past the window edge, no text cut off sideways, no scroll bars.
+  const fits = async (p, label) => {
+    await p.waitForTimeout(120);
+    const bad = await p.evaluate(() => {
+      const r = [], app = document.querySelector('.app').getBoundingClientRect();
+      for (const e of document.querySelectorAll('.app *')) {
+        const b = e.getBoundingClientRect();
+        if (e.matches('img,.he') || !b.width) continue;
+        const text = e.textContent.trim().slice(0, 30);
+        if (b.bottom > app.bottom + 1 || b.right > app.right + 1 || b.left < app.left - 1) r.push('outside: ' + text);
+        if (e.scrollHeight > e.clientHeight + 2 && getComputedStyle(e).overflowY === 'auto') r.push('scrolls: ' + text);
+        if (e.scrollWidth > e.clientWidth + 2 && e.clientWidth && getComputedStyle(e).display !== 'inline' && !e.querySelector('img,.he') && !e.matches('.nm')) r.push('too wide: ' + text);
+      }
+      // Siblings stacked in a column must not overlap.
+      for (const c of document.querySelectorAll('.app div')) {
+        if (getComputedStyle(c).flexDirection !== 'column' || getComputedStyle(c).display !== 'flex') continue;
+        const k = [...c.children].filter((x) => getComputedStyle(x).position !== 'absolute').map((x) => x.getBoundingClientRect());
+        for (let i = 1; i < k.length; i++) if (k[i].top < k[i - 1].bottom - 2) r.push('overlap: ' + c.children[i].textContent.trim().slice(0, 30));
+        if (k.length && k[k.length - 1].bottom > c.getBoundingClientRect().bottom + 2) r.push('spills: ' + c.textContent.trim().slice(0, 30));
+      }
+      return [...new Set(r)].slice(0, 4);
+    });
+    if (bad.length) problems.push(label + ' ' + JSON.stringify(bad));
+    if (out) await p.screenshot({ path: path.join(out, label.replace(/\W+/g, '-') + '.png') });
+  };
+
+  // Play through
+  const p = await open(1080, 1790);
+  await fits(p, 'first run');
+  await p.tap('Vyper');
+  for (const n of ['Haze', 'Seven', 'Ivy', 'Abrams', 'Lash', 'Vindicta']) await p.tap(n);
+  await p.tap('Done');
+  let s = await p.saved();
+  assert.equal(s.hero, 'vyper'); assert.equal(s.foes.length, 6);
+  const first = s.build[0];
+  await p.tap('✓ I bought it');
+  assert.deepEqual((await p.saved()).bought, [first]);
+  await fits(p, 'bought');
+  await p.tap('Undo');
+  assert.equal((await p.saved()).bought.length, 0);
+  await p.tap('Skip');
+  assert.notEqual((await p.saved()).build[0], first);
+  await p.tap('Haze'); await p.tap('Remove enemy');
+  assert.equal((await p.saved()).foes.length, 5);
+  await p.keyboard.press('Escape');
+  await p.tap('Items'); await p.tap('Weapon');
+  const had = (await p.saved()).build.length;
+  await p.locator('[title="Fleetfoot"]').click({ button: 'right' });
+  assert.notEqual((await p.saved()).build.length, had);
+  await p.tap('Match'); await p.tap('Search');
+  await p.keyboard.type('hea', { delay: 40 });
+  assert.equal(await p.inputValue('#q'), 'hea');
+  await fits(p, 'search');
+  await p.keyboard.press('Escape');
+  const before = await p.saved();
+  await p.reload();
+  assert.deepEqual(await p.saved(), before, 'match survives a reload');
+  await p.tap('Match menu'); await p.tap('New match');
+  assert.equal((await p.saved()).foes.length, 0);
+  await p.context().close();
+
+  // Every screen, at full height, with browser bars, and in a wide window
+  await Promise.all([[1080, 1920], [1080, 1740], [1080, 1640], [1920, 1080]].map(async ([w, h]) => {
+    const p = await open(w, h), at = `${w}x${h} `, close = () => p.keyboard.press('Escape');
+    await p.tap('Wraith');
+    for (const n of ['Haze', 'Seven', 'Ivy', 'Abrams', 'Lash', 'Vindicta']) await p.tap(n);
+    await fits(p, at + 'pick'); await p.tap('Done'); await fits(p, at + 'match');
+    await p.tap('Haze'); await fits(p, at + 'against'); await close();
+    await p.locator('button', { hasText: 'Full build' }).click(); await fits(p, at + 'build'); await close();
+    for (const n of ['Heroes', 'Items', 'Team']) { await p.tap(n); await fits(p, at + n); }
+    await p.tap('More'); await fits(p, at + 'more'); await p.tap('Compare heroes'); await fits(p, at + 'compare'); await close();
+    await p.tap('More'); await p.tap('Settings'); await fits(p, at + 'settings'); await close();
+    await p.tap('Heroes'); await p.tap('Filter'); await fits(p, at + 'filter'); await close();
+    const heroes = await p.evaluate(() => DLDATA.heroes.map((x) => x.name));
+    if (h === 1740) for (const n of heroes) {
+      await p.locator('.app > div').first().getByRole('button', { name: n, exact: true }).click();
+      for (const [i, t] of ['Abilities', 'Against ' + n, 'Builds'].entries()) if (n !== 'Wraith' || i !== 1) { await p.tap(t); await fits(p, `${at}hero ${n} ${t}`); }
+      await close();
+    }
+    await p.tap('Items');
+    for (const c of ['Weapon', 'Vitality', 'Spirit']) {
+      await p.tap(c); await fits(p, at + c);
+      if (h !== 1740) continue;
+      const items = p.locator('.app > div').first().locator('.tile[title]');
+      for (let i = 0, n = await items.count(); i < n; i++) { const t = await items.nth(i).getAttribute('title'); await items.nth(i).click(); await fits(p, `${at}item ${t}`); await close(); }
+    }
+    for (const n of ['Resist damage', 'Stop healing', 'Move / escape', 'Remove debuffs', 'Control enemies', 'Stay alive', 'More damage', 'Kill tanks']) { await p.tap(n); await fits(p, at + n.replace(/\W+/g, ' ')); await close(); }
+    await p.context().close();
+  }));
+  await browser.close(); server.close();
+  if (problems.length) { console.log([...new Set(problems)].join('\n')); process.exit(1); }
+  console.log('All good');
+})().catch((e) => { console.error(e); process.exit(1); });

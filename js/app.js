@@ -1,0 +1,744 @@
+// All app state and behaviour. renderVals() returns everything index.html shows.
+const SAVE = 'deadlock-app-1';
+const KEEP = ['tab', 'hero', 'pn', 'foes', 'allies', 'build', 'bought', 'why', 'hidden', 'color', 'still'];
+const FULL_SITE = 'https://bigcatmellow.github.io/deadlock/';
+
+class App extends View.Component {
+  constructor(props) {
+    super(props);
+    const D = (this.D = window.DLDATA);
+    this.HI = {};
+    this.II = {};
+    D.heroes.forEach((h, i) => {
+      this.HI[h.id] = i;
+    });
+    D.items.forEach((x, i) => {
+      this.II[x.id] = i;
+    });
+    this.shop = D.items.filter((x) => !x.lim && x.t <= 4);
+    this.state = { ...this.fresh(), ...this.load(), fit: this.fit() };
+  }
+  // First visit: choose your hero, then the enemies.
+  fresh() {
+    const hero = 'wraith';
+    return {
+      tab: 'match',
+      hero,
+      pn: 0,
+      foes: [],
+      allies: [hero],
+      build: this.plan(hero, 0),
+      bought: [],
+      why: {},
+      hidden: [],
+      stack: [{ type: 'pick', who: 'me', first: true }],
+      menu: null,
+      color: 'Orange',
+      tag: null,
+      q: '',
+      abil: 0,
+      toast: null,
+      still: false,
+    };
+  }
+  load() {
+    let s;
+    try {
+      s = JSON.parse(localStorage.getItem(SAVE));
+    } catch (e) {
+      return {};
+    }
+    if (!s || this.HI[s.hero] === undefined) return {};
+    const o = { stack: [] };
+    KEEP.forEach((k) => {
+      if (s[k] !== undefined) o[k] = s[k];
+    });
+    // Drop heroes or items that a game update removed.
+    ['foes', 'allies'].forEach((k) => {
+      o[k] = (o[k] || []).filter((x) => this.HI[x] !== undefined);
+    });
+    ['build', 'bought'].forEach((k) => {
+      o[k] = (o[k] || []).filter((x) => this.II[x] !== undefined);
+    });
+    return o;
+  }
+  save() {
+    const o = {};
+    KEEP.forEach((k) => {
+      o[k] = this.state[k];
+    });
+    try {
+      localStorage.setItem(SAVE, JSON.stringify(o));
+    } catch (e) {
+      /* private window: still works, just not remembered */
+    }
+  }
+  // The layout is 1080 wide. It scales to the window; spare or missing height goes to the hero art.
+  fit() {
+    const w = innerWidth,
+      hh = innerHeight,
+      k = Math.min(w / 1080, hh / 1740),
+      h = Math.min(2100, Math.round(hh / k));
+    return { k, h, x: Math.round((w - 1080 * k) / 2), sheet: h - 40 };
+  }
+  componentDidMount() {
+    addEventListener('resize', (this.onResize = () => this.setState({ fit: this.fit() })));
+    addEventListener(
+      'keydown',
+      (this.onKey = (e) => {
+        if (e.key !== 'Escape') return;
+        if (this.state.menu) this.setState({ menu: null });
+        else if (this.state.stack.length) this.setState({ stack: this.state.stack.slice(0, -1) });
+      }),
+    );
+    document.addEventListener('fullscreenchange', (this.onFull = () => this.forceUpdate()));
+    this.after({});
+  }
+  componentWillUnmount() {
+    removeEventListener('resize', this.onResize);
+    removeEventListener('keydown', this.onKey);
+    document.removeEventListener('fullscreenchange', this.onFull);
+    clearTimeout(this.timer);
+  }
+  componentDidUpdate(props, was) {
+    this.after(was);
+  }
+  after(was) {
+    const s = this.state,
+      top = s.stack[s.stack.length - 1],
+      old = (was.stack || [])[(was.stack || []).length - 1];
+    this.save();
+    document.documentElement.classList.toggle('still', s.still);
+    if (top && top.type === 'search' && (!old || old.type !== 'search')) document.getElementById('q').select();
+    // Fetch this match's big pictures early so sheets open instantly.
+    if (s.foes !== was.foes)
+      s.foes.forEach((id) => {
+        new Image().src = this.poster(id);
+      });
+  }
+  poster(id) {
+    return 'art/posters/' + id + '.webp';
+  }
+  fullscreen() {
+    this.setState({ menu: null });
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen().catch(() => this.say('Full screen is blocked here'));
+  }
+  // Switching to a hero always resets the build, and moves you off the other team.
+  play(id, pn) {
+    const s = this.state;
+    return {
+      hero: id,
+      pn,
+      build: this.plan(id, pn),
+      bought: [],
+      why: {},
+      hidden: [],
+      foes: s.foes.filter((x) => x !== id),
+      allies: [id, ...s.allies.filter((x) => x !== s.hero && x !== id)].slice(0, 6),
+    };
+  }
+  it(id) {
+    return this.D.items[this.II[id]] || { n: '', s: [] };
+  }
+  he(id) {
+    return this.D.heroes[this.HI[id]] || this.D.heroes[0] || { ab: [], gt: [], builds: [], vs: { watch: [], items: [] }, tags: [], mix: [], c: '#888888' };
+  }
+  pos(i, c, r) {
+    return ((i % c) * 100) / (c - 1) + '% ' + (Math.floor(i / c) * 100) / (r - 1) + '%';
+  }
+  ip(id) {
+    return this.pos(this.II[id], 12, 15);
+  }
+  tint(id) {
+    return { Orange: '#efcb98', Green: '#b9dfb0', Purple: '#d6c2f2' }[this.it(id).c] || '#e9dfcb';
+  }
+  ap(h, k) {
+    return this.pos(this.HI[h] * 4 + k, 16, 11);
+  }
+  up(i) {
+    return ((i % 8) * 100) / 7 + '% ' + (Math.floor(i / 8) * 100) / 10.111 + '%';
+  }
+  plan(hero, n) {
+    const b = (this.he(hero).builds || [])[n];
+    if (!b) return [];
+    return b.items
+      .filter((x) => this.II[x] !== undefined && !this.it(x).lim)
+      .slice(0, 18)
+      .map((x, i) => [this.it(x).t, i, x])
+      .sort((a, b) => a[0] - b[0] || a[1] - b[1])
+      .map((x) => x[2]);
+  }
+  shade(c, k) {
+    const n = [1, 3, 5].map((i) => Math.round(parseInt(c.slice(i, i + 2), 16) * k));
+    return 'rgb(' + n.join(',') + ')';
+  }
+  ink(c) {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+    return r * 0.299 + g * 0.587 + b * 0.114 > 118 ? '#141413' : '#ffffff';
+  }
+  say(x, o, change) {
+    const s = this.state,
+      snap = { hero: s.hero, pn: s.pn, foes: s.foes, allies: s.allies, build: s.build, bought: s.bought, why: s.why, hidden: s.hidden };
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => this.setState({ toast: null }), 5000);
+    this.setState({ ...(change || {}), menu: null, toast: { key: Date.now(), bg: '#d8cfbb', x, undo: !!change, snap, ...(o || {}) } });
+  }
+  push(e) {
+    this.setState((s) => ({ stack: [...s.stack, e], menu: null, toast: null }));
+  }
+  edit(p) {
+    this.setState((s) => ({ stack: [...s.stack.slice(0, -1), { ...s.stack[s.stack.length - 1], ...p }] }));
+  }
+  first(id, why) {
+    const s = this.state;
+    if (s.bought.includes(id)) return this.say(this.it(id).n + ' is already bought', { p: this.ip(id), bg: this.tint(id) });
+    this.say(
+      this.it(id).n + ' is next',
+      { p: this.ip(id), bg: this.tint(id) },
+      { build: [id, ...s.build.filter((x) => x !== id)], why: { ...s.why, [id]: why || '' } },
+    );
+  }
+  add(id) {
+    const s = this.state;
+    this.say(this.it(id).n + ' added', { p: this.ip(id), bg: this.tint(id) }, { build: [...s.build.filter((x) => x !== id), id] });
+  }
+  drop(id) {
+    const s = this.state;
+    this.say(
+      this.it(id).n + ' removed',
+      { p: this.ip(id), bg: this.tint(id) },
+      { build: s.build.filter((x) => x !== id), bought: s.bought.filter((x) => x !== id) },
+    );
+  }
+  buy(id) {
+    const s = this.state;
+    this.say(
+      this.it(id).n + ' bought',
+      { p: this.ip(id), bg: this.tint(id) },
+      { build: s.build.filter((x) => x !== id), bought: [...s.bought.filter((x) => x !== id), id] },
+    );
+  }
+  kinds(h) {
+    const o = [],
+      w = h.mix[0] || 0,
+      p = h.mix[2] || 0;
+    if (h.tags.includes('Healing') || h.vs.items.some((x) => x[0] === 'healbane')) o.push('heal');
+    if (w >= p) o.push('gun');
+    if (p >= w) o.push('spirit');
+    if (h.tags.includes('Control')) o.push('stun');
+    if (h.tags.includes('Assassin')) o.push('dive');
+    return o;
+  }
+  tile(id, o) {
+    const x = this.it(id),
+      s = this.state,
+      q = s.build.indexOf(id),
+      got = s.bought.includes(id);
+    return {
+      n: x.n,
+      p: this.ip(id),
+      c: this.tint(id),
+      o: 1,
+      mark: got ? '✓' : q === 0 ? 'Next' : q > 0 ? q + 1 + '' : null,
+      look: () => this.push({ type: 'item', id }),
+      quick: (e) => {
+        if (e && e.preventDefault) e.preventDefault();
+        if (got || q >= 0) this.drop(id);
+        else this.add(id);
+      },
+      ...(o || {}),
+    };
+  }
+  card(id, o) {
+    const h = this.he(id),
+      i = this.HI[id];
+    return {
+      id,
+      name: h.name,
+      dark: this.shade(h.c, 0.34),
+      he: this.pos(i, 8, 6),
+      nm: this.pos(i, 6, 8),
+      hd: this.pos(i, 11, 4),
+      ring: '2px ' + this.shade(h.c, 0.8),
+      o: 1,
+      mark: null,
+      go: () => this.push({ type: 'hero', id, view: 'kit' }),
+      ...(o || {}),
+    };
+  }
+  full(id) {
+    const h = this.he(id);
+    return { ...this.card(id), c: h.c, on: this.ink(h.c), gt: h.gt, poster: this.poster(id), dark: this.shade(h.c, 0.16) };
+  }
+  renderVals() {
+    const s = this.state,
+      top = s.stack[s.stack.length - 1],
+      cream = '#f1e4c8',
+      wh = 'brightness(0) invert(.92)',
+      bl = 'brightness(0)';
+    const soul = (n) => (n || 0).toLocaleString('en-US') + ' souls';
+    const NEED = [
+      ['defense', 'Resist damage', /\b(resistance(?! shred)|defense|parry)\b/i],
+      ['antiheal', 'Stop healing', /\banti heal\b/i],
+      ['mobility', 'Move / escape', /\b(mobility|stamina|escape|stealth)\b/i],
+      ['cleanse', 'Remove debuffs', /\b(cleanse|dispel|debuff resistance|crowd control immunity)\b/i],
+      ['control', 'Control enemies', /\b(crowd control|slow|silence|disarm|stun|fire rate reduction|spirit power reduction)\b/i],
+      ['survival', 'Stay alive', /\b(health(?! cost)|barrier|survival|invulnerability)\b/i],
+      [
+        'damage',
+        'More damage',
+        /\b(weapon damage|bullet damage|headshot|burst|area damage|spirit on hit)\b|\bfire rate\b(?! reduction)|\bspirit (damage|power)\b(?! reduction)/i,
+      ],
+      ['shred', 'Kill tanks', /\b(resistance shred|armor piercer)\b/i],
+    ];
+    const needOf = (id) => NEED.find((n) => n[0] === id),
+      hits = (x, id) => needOf(id)[2].test(x.tags || '');
+    const TH = [
+      ['heal', 'Healing', 'heal', ['healbane', 'toxic-bullets', 'decay']],
+      ['gun', 'Gunfire', 'use guns', ['bullet-resilience', 'metal-skin']],
+      ['spirit', 'Spirit', 'deal spirit damage', ['spirit-resilience', 'spellbreaker']],
+      ['stun', 'Stuns', 'stun', ['dispel-magic', 'unstoppable']],
+      ['dive', 'Divers', 'dive', ['warp-stone', 'extra-stamina']],
+    ];
+    const has = (id) => s.build.includes(id) || s.bought.includes(id);
+    const rank = TH.map(([id, name, verb, items], k) => {
+      const from = s.foes.filter((f) => this.kinds(this.he(f)).includes(id));
+      return { id, name, verb, k, from, item: items.find((x) => !s.bought.includes(x)) || items[0], done: items.some(has) };
+    });
+    const t = rank.filter((r) => r.from.length > 1 && !r.done && !s.hidden.includes(r.id)).sort((a, b) => b.from.length - a.from.length || a.k - b.k)[0];
+    const v = { fit: s.fit, q: s.q, setQ: (e) => this.setState({ q: e.target.value }), sheet: null, menu: null };
+    const m = this.full(s.hero),
+      mh = this.he(s.hero);
+    v.me = {
+      ...m,
+      off: -Math.max(0, Math.min((mh.y || 0) - 90, 440)),
+      open: () => this.push({ type: 'hero', id: s.hero, view: 'kit' }),
+      ab: mh.ab.map((a, k) => ({
+        n: a.n,
+        p: this.ap(s.hero, k),
+        open: () => {
+          this.setState({ abil: k });
+          this.push({ type: 'hero', id: s.hero, view: 'kit' });
+        },
+      })),
+    };
+    v.ic = { search: this.up(8) };
+    ['Match', 'Heroes', 'Items', 'Team'].forEach((x) => {
+      v['is' + x] = s.tab === x.toLowerCase();
+    });
+    v.foes = [0, 1, 2, 3, 4, 5].map((i) => {
+      const id = s.foes[i];
+      if (!id)
+        return {
+          id: null,
+          short: 'Add',
+          hd: '-9999px 0',
+          he: '-9999px 0',
+          nm: '-9999px 0',
+          dark: '#201f1d',
+          edge: '#6d6759',
+          wn: '',
+          wt: 'Add enemy',
+          open: () => this.push({ type: 'pick', who: 'foes' }),
+        };
+      const h = this.he(id),
+        w = h.vs.watch[0] || ['', ''],
+        k = Math.max(
+          0,
+          h.ab.findIndex((a) => a.id === w[0]),
+        );
+      return {
+        ...this.card(id),
+        short: h.name.split(' ').pop(),
+        edge: this.shade(h.c, 0.8),
+        wn: (h.ab[k] || {}).n,
+        wt: w[1],
+        wp: this.ap(id, k),
+        open: () => this.push({ type: 'hero', id, view: 'vs' }),
+      };
+    });
+    v.pickFoes = () => this.push({ type: 'pick', who: 'foes' });
+    v.pickAllies = () => this.push({ type: 'pick', who: 'allies' });
+    v.hasTip = !!t;
+    v.tip = t
+      ? {
+          text: t.from.length + ' enemies ' + t.verb + ': ' + this.it(t.item).n,
+          item: this.it(t.item).n,
+          p: this.ip(t.item),
+          bg: this.tint(t.item),
+          look: () => this.push({ type: 'item', id: t.item }),
+          add: () => this.first(t.item, 'Against ' + t.name.toLowerCase()),
+          hide: () => this.setState({ hidden: [...s.hidden, t.id] }),
+        }
+      : {};
+    const nx = s.build[0],
+      N = this.it(nx);
+    v.hasNext = !!nx;
+    v.noNext = !nx;
+    v.next = nx
+      ? {
+          ...this.tile(nx),
+          cost: soul(N.cost),
+          why: s.why[nx] || 'Buy next',
+          line: N.e,
+          buy: () => this.buy(nx),
+          skip: () => this.say(N.n + ' moved back', { p: this.ip(nx), bg: this.tint(nx) }, { build: [...s.build.slice(1, 4), nx, ...s.build.slice(4)] }),
+        }
+      : {};
+    v.then = s.build.slice(1, 7).map((id) => this.tile(id, { mark: null }));
+    v.moreCount = s.build.length + s.bought.length + '';
+    v.openBuild = () => this.push({ type: 'build' });
+    v.openBuilds = () => this.push({ type: 'hero', id: s.hero, view: 'builds' });
+    v.goItems = () => this.setState({ tab: 'items', stack: [] });
+    v.needs = NEED.map(([id, n], i) => ({ n, p: this.up(i), sheet: () => this.push({ type: 'grid', need: id }) }));
+    v.roster = v.isHeroes
+      ? this.D.heroes.map((h) => this.card(h.id, { o: !s.tag || h.tags.includes(s.tag) ? 1 : 0.14, mark: h.id === s.hero ? 'You' : null }))
+      : [];
+    v.filterLabel = s.tag || 'Filter';
+    v.filterCls = s.tag ? 'pri' : '';
+    v.toggleFilter = () => this.setState({ menu: 'filter' });
+    v.openCompare = () => this.push({ type: 'cmp', a: s.hero, b: s.foes[0] || 'paradox' });
+    const COL = { Orange: ['Weapon', '#efa64a', '#5a3a12'], Green: ['Vitality', '#82c98a', '#1f4a2c'], Purple: ['Spirit', '#b495ed', '#41305f'] };
+    v.colors = Object.keys(COL).map((c) => ({
+      n: COL[c][0],
+      bg: s.color === c ? COL[c][1] : '#2b2926',
+      fg: s.color === c ? '#191918' : COL[c][1],
+      edge: COL[c][1],
+      pick: () => this.setState({ color: c }),
+    }));
+    v.tiers = v.isItems
+      ? [1, 2, 3, 4].map((k) => ({
+          t: k,
+          cost: [800, 1600, 3200, 6400][k - 1],
+          items: this.shop.filter((x) => x.c === s.color && x.t === k).map((x) => this.tile(x.id)),
+        }))
+      : [];
+    v.threats = rank.map((r) => ({
+      name: r.name,
+      count: r.from.length,
+      item: this.it(r.item).n,
+      p: this.ip(r.item),
+      bg: this.tint(r.item),
+      o: r.from.length ? 1 : 0.35,
+      look: () => this.push({ type: 'item', id: r.item }),
+    }));
+    v.allies = [0, 1, 2, 3, 4, 5].map((i) =>
+      s.allies[i]
+        ? this.card(s.allies[i], { mark: s.allies[i] === s.hero ? 'You' : null })
+        : { name: 'Add', dark: '#201f1d', he: '-9999px 0', nm: '-9999px 0', ring: '2px #6d6759', o: 1, mark: '+', go: v.pickAllies },
+    );
+    const go = (tab) => () => this.setState({ tab, stack: [], menu: null }),
+      hd = (id) => (id ? this.pos(this.HI[id], 11, 4) : null);
+    v.dock = [
+      ['Match', 'match', { ui: this.up(15) }],
+      ['Heroes', 'heroes', { h1: hd(s.hero) }],
+      ['Items', 'items', { ui: this.up(12) }],
+      ['Team', 'team', { h1: hd(s.allies.find((x) => x !== s.hero) || s.hero), h2: hd(s.foes[0]) }],
+      ['More', 'more', { ui: this.up(16) }],
+    ].map(([n, id, o]) => {
+      const on = id === 'more' ? s.menu === 'more' : s.tab === id && s.menu !== 'more';
+      return {
+        n,
+        ui: null,
+        h1: null,
+        h2: null,
+        ...o,
+        cur: on ? 'page' : 'false',
+        bg: on ? cream : 'transparent',
+        fg: on ? '#191918' : '#c9c1b0',
+        f: on ? bl : wh,
+        go: id === 'more' ? () => this.setState({ menu: s.menu === 'more' ? null : 'more', stack: [] }) : go(id),
+      };
+    });
+    v.closeMenu = () => this.setState({ menu: null });
+    v.toggleMe = () => this.setState({ menu: 'me' });
+    v.openSearch = () => this.push({ type: 'search' });
+    const mi = (n, ui, f, on) => ({ n, ui: ui === null ? null : this.up(ui), go: f, bg: on ? cream : 'transparent', fg: on ? '#191918' : '#e9dfcb' }),
+      site = (hash) => () => {
+        this.setState({ menu: null });
+        window.open(FULL_SITE + hash, '_blank', 'noopener');
+      };
+    if (s.menu === 'more')
+      v.menu = {
+        at: 'right:16px;bottom:136px',
+        w: 380,
+        cols: 1,
+        items: [
+          mi('Search', 8, v.openSearch),
+          mi('Compare heroes', 22, v.openCompare),
+          mi('Learn ↗', 10, site('#learn')),
+          mi('Playtests ↗', 11, site('#tracker')),
+          mi('Settings', 9, () => this.push({ type: 'settings' })),
+        ],
+      };
+    if (s.menu === 'me')
+      v.menu = {
+        at: 'right:24px;top:100px',
+        w: 400,
+        cols: 1,
+        items: [
+          mi('New match', 15, () =>
+            this.say(
+              'New match',
+              {},
+              {
+                foes: [],
+                allies: [s.hero],
+                hidden: [],
+                why: {},
+                build: this.plan(s.hero, s.pn || 0),
+                bought: [],
+                tab: 'match',
+                stack: [{ type: 'pick', who: 'foes' }],
+              },
+            ),
+          ),
+          mi('Change hero', 14, () => this.push({ type: 'pick', who: 'me' })),
+          mi('Change build', 12, v.openBuilds),
+          mi('Clear purchases', 3, () => this.say('Purchases cleared', {}, { build: [...s.bought, ...s.build], bought: [] })),
+        ],
+      };
+    if (s.menu === 'filter') {
+      const tags = [...new Set(this.D.heroes.flatMap((h) => h.tags))].sort();
+      v.menu = {
+        at: 'right:32px;top:98px',
+        w: 560,
+        cols: 2,
+        items: ['All', ...tags].map((g) => mi(g, null, () => this.setState({ tag: g === 'All' ? null : g, menu: null }), g === (s.tag || 'All'))),
+      };
+    }
+    v.closeAll = () => this.setState({ stack: [] });
+    v.back = () => this.setState({ stack: s.stack.slice(0, -1) });
+    v.toast = s.toast;
+    v.toastY = 144;
+    v.undo = () => {
+      clearTimeout(this.timer);
+      this.setState({ ...((s.toast || {}).snap || {}), toast: null });
+    };
+    if (!top) return v;
+    const sh = (v.sheet = { key: s.stack.length + top.type + (top.id || top.who || top.need || ''), h: 1880, c: cream, title: null, x: true, done: false });
+    const T = top.type;
+    if (T === 'hero') {
+      const id = top.id,
+        h = this.he(id),
+        f = this.full(id),
+        mine = id === s.hero,
+        foe = s.foes.includes(id),
+        k = Math.min(s.abil, 3),
+        a = h.ab[k] || { up: [] };
+      Object.assign(sh, { hero: true, c: h.c });
+      const tab = (n, view) => {
+        const on = top.view === view;
+        return { n, go: () => this.edit({ view }), bg: on ? h.c : '#2b2926', fg: on ? f.on : cream, edge: on ? h.c : '#6d6759' };
+      };
+      v.H = {
+        ...f,
+        off2: -Math.max(0, Math.min((h.y || 0) - 40, 40)),
+        tabs: [tab('Abilities', 'kit'), ...(mine ? [] : [tab('Against ' + h.name, 'vs')]), tab('Builds', 'builds')],
+        isKit: top.view === 'kit',
+        isVs: top.view === 'vs',
+        isBuilds: top.view === 'builds',
+        ab: h.ab.map((x, i) => ({
+          n: x.n,
+          p: this.ap(id, i),
+          sel: () => this.setState({ abil: i }),
+          bg: i === k ? cream : '#25231f',
+          fg: i === k ? '#191918' : cream,
+          edge: i === k ? cream : '#6d6759',
+          f: i === k ? bl : 'none',
+        })),
+        cur: { e: a.e, ups: a.up.map((x, i) => ({ t: 'T' + (i + 1), x })) },
+        plan: h.vs.plan,
+        watch: h.vs.watch.map((w) => {
+          const i = h.ab.findIndex((x) => x.id === w[0]);
+          return { n: (h.ab[i] || {}).n, x: w[1], p: this.ap(id, i) };
+        }),
+        ans: h.vs.items.map(([i, x]) => ({
+          ...this.tile(i),
+          x,
+          lab: s.bought.includes(i) ? '✓ Bought' : s.build[0] === i ? 'Next' : 'Buy next',
+          cls: s.build[0] === i || s.bought.includes(i) ? '' : 'pri',
+          add: () => this.first(i, 'Against ' + h.name),
+        })),
+        builds: h.builds.map((b, n) => ({
+          n: b.n,
+          sub: b.m.toLocaleString('en-US') + ' games · ' + b.w + '% wins',
+          items: b.items
+            .filter((x) => this.II[x] !== undefined && this.it(x).t > 2)
+            .slice(0, 4)
+            .map((x) => this.tile(x)),
+          use: () => this.say('Using ' + b.n, { hd: f.hd }, { ...this.play(id, n), stack: [], tab: 'match' }),
+        })),
+        acts: [
+          mine
+            ? { n: 'Your hero ✓', cls: '', go: v.back }
+            : foe
+              ? null
+              : { n: 'Play ' + h.name, cls: 'pri', go: () => this.say('Playing ' + h.name, { hd: f.hd }, { ...this.play(id, 0), stack: [], tab: 'match' }) },
+          ...(mine
+            ? []
+            : [
+                {
+                  n: foe ? 'Remove enemy' : 'Add enemy',
+                  cls: '',
+                  go: () =>
+                    foe
+                      ? this.say(h.name + ' removed', { hd: f.hd }, { foes: s.foes.filter((x) => x !== id) })
+                      : s.foes.length > 5
+                        ? this.say('Enemy team is full')
+                        : this.say(h.name + ' added to enemies', { hd: f.hd }, { foes: [...s.foes, id], allies: s.allies.filter((x) => x !== id) }),
+                },
+              ]),
+          { n: 'Compare', cls: '', go: () => this.push({ type: 'cmp', a: s.hero === id ? s.foes[0] || 'paradox' : s.hero, b: id }) },
+        ].filter(Boolean),
+      };
+    }
+    if (T === 'item') {
+      const x = this.it(top.id),
+        id = top.id,
+        q = s.build.indexOf(id),
+        got = s.bought.includes(id),
+        C = COL[x.c] || COL.Orange;
+      const secs = x.s.map((e) => ({
+        k: e.kind === 'innate' ? null : e.kind,
+        text: e.text,
+        stats: (e.stats || []).slice(0, 8).map((y) => ({ v: y[0], n: y[1] })),
+      }));
+      const need = secs.reduce(
+        (n, e) => n + (e.k ? 36 : 0) + (e.text ? Math.ceil(e.text.length / 88) * 33 + 12 : 0) + Math.ceil(e.stats.length / 4) * 112 + 20,
+        0,
+      );
+      Object.assign(sh, { item: true, c: C[1], h: Math.min(1800, 256 + 24 + need + 132 + 10) });
+      v.I = {
+        bg: this.tint(id),
+        n: x.n,
+        p: this.ip(id),
+        c: C[1],
+        dk: C[2],
+        kind: C[0] + ' · Tier ' + x.t,
+        cost: soul(x.cost),
+        secs,
+        acts: [
+          got
+            ? { n: '✓ Bought', cls: '', go: v.back }
+            : q === 0
+              ? { n: '✓ I bought it', cls: 'pri', go: () => this.buy(id) }
+              : { n: 'Buy next', cls: 'pri', go: () => this.first(id) },
+          got || q >= 0 ? { n: 'Remove', cls: '', go: () => this.drop(id) } : { n: 'Add to build', cls: '', go: () => this.add(id) },
+        ],
+      };
+    }
+    if (T === 'build') {
+      const grp = (n, ids) => ({ n, cost: soul(ids.reduce((c, i) => c + (this.it(i).cost || 0), 0)), items: ids.map((i) => this.tile(i)) });
+      const by = (a, b) => s.build.filter((i) => this.it(i).t >= a && this.it(i).t <= b);
+      v.B = {
+        groups: [
+          ['Bought', s.bought],
+          ['Lane', by(1, 2)],
+          ['Mid', by(3, 3)],
+          ['Late', by(4, 9)],
+        ]
+          .filter((g) => g[1].length)
+          .map((g) => grp(...g)),
+      };
+      Object.assign(sh, {
+        build: true,
+        title: mh.name + ' build',
+        c: m.c,
+        h: 96 + 130 + v.B.groups.reduce((n, g) => n + 58 + Math.ceil(g.items.length / 7) * 190, 0),
+      });
+    }
+    if (T === 'grid') {
+      const l = this.shop.filter((x) => hits(x, top.need)).sort((a, b) => a.t - b.t || a.c.localeCompare(b.c));
+      v.G = l.map((x) => this.tile(x.id));
+      Object.assign(sh, { grid: true, title: needOf(top.need)[1], h: 96 + 30 + Math.ceil(l.length / 8) * 170 });
+    }
+    if (T === 'pick') {
+      const w = top.who,
+        list = w === 'foes' ? s.foes : w === 'allies' ? s.allies : null;
+      Object.assign(sh, {
+        pick: true,
+        h: 1700,
+        x: !list,
+        done: !!list,
+        title: w === 'foes' ? 'Enemies ' + list.length + ' / 6' : w === 'allies' ? 'Your team ' + list.length + ' / 6' : 'Choose a hero',
+      });
+      v.P = this.D.heroes.map((h) => {
+        const n = list ? list.indexOf(h.id) : -1,
+          off = (w === 'foes' ? s.allies : w === 'allies' ? s.foes : []).includes(h.id);
+        return this.card(h.id, {
+          o: off ? 0.2 : 1,
+          mark: n >= 0 ? n + 1 + '' : null,
+          ...(n >= 0 ? { ring: '5px #f1e4c8' } : {}),
+          go: () => {
+            if (list) {
+              if (off || (w === 'allies' && h.id === s.hero) || (n < 0 && list.length > 5)) return;
+              this.setState({ [w]: n >= 0 ? list.filter((x) => x !== h.id) : [...list, h.id] });
+              return;
+            }
+            if (w === 'me' && top.first) return this.setState({ ...this.play(h.id, 0), stack: [{ type: 'pick', who: 'foes' }] });
+            if (w === 'me') return this.say('Playing ' + h.name, { hd: this.card(h.id).hd }, { ...this.play(h.id, 0), stack: [], tab: 'match' });
+            this.setState({ stack: [...s.stack.slice(0, -2), { ...s.stack[s.stack.length - 2], [w]: h.id }] });
+          },
+        });
+      });
+    }
+    if (T === 'cmp') {
+      const A = this.he(top.a),
+        Z = this.he(top.b),
+        fa = this.full(top.a),
+        fb = this.full(top.b);
+      Object.assign(sh, { cmp: true, h: 1500, title: 'Compare' });
+      v.C = {
+        ca: cream,
+        cb: cream,
+        fa: bl,
+        fb: bl,
+        sides: [
+          [top.a, A, fa, 'a'],
+          [top.b, Z, fb, 'b'],
+        ].map(([id, h, f, w]) => ({
+          ...f,
+          t: -Math.max(0, Math.min((h.y || 0) * 0.7 - 30, 290)),
+          flip: w === 'a' ? 'scaleX(-1)' : 'none',
+          pick: () => this.push({ type: 'pick', who: w }),
+        })),
+        rows: [
+          ['Gun', A.gun, Z.gun],
+          ['Magazine', A.mag, Z.mag],
+          ['Style', A.tags.join(' · '), Z.tags.join(' · ')],
+          ['Weapon', A.mix[0] + '%', Z.mix[0] + '%'],
+          ['Vitality', A.mix[1] + '%', Z.mix[1] + '%'],
+          ['Spirit', A.mix[2] + '%', Z.mix[2] + '%'],
+        ].map(([n, a, b]) => ({ n, a, b })),
+        abs: A.ab.map((x, i) => ({ an: x.n, ae: x.e, ap: this.ap(top.a, i), bn: (Z.ab[i] || {}).n, be: (Z.ab[i] || {}).e, bp: this.ap(top.b, i) })),
+      };
+    }
+    if (T === 'search') {
+      const q = s.q.trim().toLowerCase();
+      Object.assign(sh, { search: true, title: 'Search', h: 1300 });
+      v.QH = q
+        ? this.D.heroes
+            .filter((h) => h.name.toLowerCase().includes(q) || (q.length > 2 && h.ab.some((a) => a.n.toLowerCase().includes(q))))
+            .slice(0, 14)
+            .map((h) => this.card(h.id))
+        : [];
+      v.QI = q
+        ? this.shop
+            .filter((x) => x.n.toLowerCase().includes(q))
+            .slice(0, 21)
+            .map((x) => this.tile(x.id))
+        : [];
+    }
+    if (T === 'settings') {
+      Object.assign(sh, { settings: true, title: 'Settings', h: 310 });
+      const sw = (n, on, go) => ({ n, on: on ? 'true' : 'false', bg: on ? cream : '#6d6759', j: on ? 'flex-end' : 'flex-start', go });
+      v.S = [sw('Full screen', !!document.fullscreenElement, () => this.fullscreen()), sw('Reduce motion', s.still, () => this.setState({ still: !s.still }))];
+    }
+    sh.label = sh.title || (sh.hero ? v.H.name : v.I.n);
+    return v;
+  }
+}
+
+View.mount(App, document.getElementById('app'), document.getElementById('root'));

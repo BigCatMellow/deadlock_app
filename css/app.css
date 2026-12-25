@@ -1,0 +1,24 @@
+@font-face{font-family:"Roboto Condensed";src:url(../vendor/roboto-condensed.woff2) format("woff2");font-weight:100 900;font-display:swap}
+html,body{margin:0;height:100%;overflow:hidden;background:#121211}
+body{user-select:none;-webkit-user-select:none}
+a{color:#f1e4c8}a:hover{color:#fff}
+.app button{font:inherit;color:inherit;background-color:transparent;border:0;padding:0;margin:0;cursor:pointer;text-align:left}
+.app button:focus-visible,.app input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.app .cap{text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.app .btn{background:#2b2926;border:1px solid #6d6759;border-radius:4px;text-align:center;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.app .btn:hover,.app .row:hover{background:#3a3732}
+.app .pri{background:#f1e4c8;color:#191918;border-color:#f1e4c8}.app .pri:hover{background:#fff}
+.app .tile:hover{transform:translateY(-3px)}
+.it{background-image:url(../art/items.webp);background-size:1200% 1500%}
+.he{background-image:url(../art/heroes.webp);background-size:800% 600%}
+.hd{background-image:url(../art/heads.webp);background-size:1100% 400%}
+.ab{background-image:url(../art/ab.webp);background-size:1600% 1100%}
+.nm{background-image:url(../art/nm.webp);background-size:600% 800%}
+.ui{background-image:url(../art/ui.webp);background-size:800% auto}
+.it,.he,.hd,.ab,.nm,.ui{background-repeat:no-repeat}
+.bg{background-image:linear-gradient(#121211d9,#121211d9),url(../art/bg.webp);background-size:cover;background-position:center}
+.up{animation:up .22s ease-out}.pop{animation:pop .16s ease-out}
+@keyframes up{from{transform:translateY(90px);opacity:0}}
+@keyframes pop{from{transform:scale(.94);opacity:0}}
+.still .up,.still .pop{animation:none}.still .tile:hover{transform:none}
+@media (prefers-reduced-motion:reduce){.up,.pop{animation:none}.app .tile:hover{transform:none}}
