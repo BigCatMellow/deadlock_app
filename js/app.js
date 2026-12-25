@@ -113,11 +113,12 @@ class App extends View.Component {
     // Fetch this match's big pictures early so sheets open instantly.
     if (s.foes !== was.foes)
       s.foes.forEach((id) => {
-        new Image().src = this.poster(id);
+        new Image().src = this.art('figures', id);
+        new Image().src = this.art('scenes', id);
       });
   }
-  poster(id) {
-    return 'art/posters/' + id + '.webp';
+  art(dir, id) {
+    return 'art/' + dir + '/' + id + '.webp';
   }
   fullscreen() {
     this.setState({ menu: null });
@@ -185,7 +186,7 @@ class App extends View.Component {
     this.setState({ ...(change || {}), menu: null, toast: { key: Date.now(), bg: '#d8cfbb', x, undo: !!change, snap, ...(o || {}) } });
   }
   push(e) {
-    this.setState((s) => ({ stack: [...s.stack, e], menu: null, toast: null }));
+    this.setState((s) => ({ stack: [...s.stack, e], abil: e.type === 'hero' ? e.abil || 0 : s.abil, menu: null, toast: null }));
   }
   edit(p) {
     this.setState((s) => ({ stack: [...s.stack.slice(0, -1), { ...s.stack[s.stack.length - 1], ...p }] }));
@@ -269,7 +270,16 @@ class App extends View.Component {
   }
   full(id) {
     const h = this.he(id);
-    return { ...this.card(id), c: h.c, on: this.ink(h.c), gt: h.gt, poster: this.poster(id), dark: this.shade(h.c, 0.16) };
+    return { ...this.card(id), c: h.c, on: this.ink(h.c), gt: h.gt, scene: this.art('scenes', id), fig: this.art('figures', id), dark: this.shade(h.c, 0.16) };
+  }
+  // Hero sheet: the whole figure stands in the space above the tabs. Wide, short figures sit higher so the name clears them.
+  stand(h, sheet) {
+    const body = Math.max(650, Math.min(740, Math.round(sheet * 0.39))),
+      room = sheet - body - 212,
+      k = Math.min(1000 / h.fig[0], (room - 30) / h.fig[1]),
+      fw = Math.round(h.fig[0] * k),
+      fh = Math.round(h.fig[1] * k);
+    return { body, fw, fh, fx: Math.round((1080 - fw) / 2), fy: Math.round((room - 30 - fh) * 0.6) };
   }
   renderVals() {
     const s = this.state,
@@ -318,8 +328,7 @@ class App extends View.Component {
         n: a.n,
         p: this.ap(s.hero, k),
         open: () => {
-          this.setState({ abil: k });
-          this.push({ type: 'hero', id: s.hero, view: 'kit' });
+          this.push({ type: 'hero', id: s.hero, view: 'kit', abil: k });
         },
       })),
     };
@@ -526,7 +535,7 @@ class App extends View.Component {
         mine = id === s.hero,
         foe = s.foes.includes(id),
         k = Math.min(s.abil, 3),
-        a = h.ab[k] || { up: [] };
+        a = h.ab[k] || { up: [], with: [] };
       Object.assign(sh, { hero: true, c: h.c });
       const tab = (n, view) => {
         const on = top.view === view;
@@ -534,13 +543,15 @@ class App extends View.Component {
       };
       v.H = {
         ...f,
-        off2: -Math.max(0, Math.min((h.y || 0) - 40, 40)),
+        ...this.stand(h, s.fit.sheet),
         tabs: [tab('Abilities', 'kit'), ...(mine ? [] : [tab('Against ' + h.name, 'vs')]), tab('Builds', 'builds')],
         isKit: top.view === 'kit',
         isVs: top.view === 'vs',
         isBuilds: top.view === 'builds',
         ab: h.ab.map((x, i) => ({
           n: x.n,
+          e: x.e,
+          on: i === k ? 'true' : 'false',
           p: this.ap(id, i),
           sel: () => this.setState({ abil: i }),
           bg: i === k ? cream : '#25231f',
@@ -548,7 +559,7 @@ class App extends View.Component {
           edge: i === k ? cream : '#6d6759',
           f: i === k ? bl : 'none',
         })),
-        cur: { e: a.e, ups: a.up.map((x, i) => ({ t: 'T' + (i + 1), x })) },
+        cur: { ups: a.up.map((x, i) => ({ t: 'T' + (i + 1), x })), pairs: (a.with || []).map(([x, gain]) => ({ ...this.tile(x), gain })) },
         plan: h.vs.plan,
         watch: h.vs.watch.map((w) => {
           const i = h.ab.findIndex((x) => x.id === w[0]);

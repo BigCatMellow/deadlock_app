@@ -27,12 +27,12 @@ const server = http.createServer((q, r) => {
   };
   // Nothing past the window edge, no text cut off sideways, no scroll bars.
   const fits = async (p, label) => {
-    await p.waitForTimeout(120);
+    await p.waitForTimeout(40);
     const bad = await p.evaluate(() => {
       const r = [], app = document.querySelector('.app').getBoundingClientRect();
       for (const e of document.querySelectorAll('.app *')) {
         const b = e.getBoundingClientRect();
-        if (e.matches('img,.he') || !b.width) continue;
+        if (e.matches('img,.he') || !b.width || (e.querySelector('img') && !e.textContent.trim())) continue; // art is cropped on purpose
         const text = e.textContent.trim().slice(0, 30);
         if (b.bottom > app.bottom + 1 || b.right > app.right + 1 || b.left < app.left - 1) r.push('outside: ' + text);
         if (e.scrollHeight > e.clientHeight + 2 && getComputedStyle(e).overflowY === 'auto') r.push('scrolls: ' + text);
@@ -48,7 +48,7 @@ const server = http.createServer((q, r) => {
       return [...new Set(r)].slice(0, 4);
     });
     if (bad.length) problems.push(label + ' ' + JSON.stringify(bad));
-    if (out) await p.screenshot({ path: path.join(out, label.replace(/\W+/g, '-') + '.png') });
+    if (out && !label.includes(' item ')) await p.screenshot({ path: path.join(out, label.replace(/\W+/g, '-') + '.png') });
   };
 
   // Play through
@@ -101,7 +101,10 @@ const server = http.createServer((q, r) => {
     const heroes = await p.evaluate(() => DLDATA.heroes.map((x) => x.name));
     if (h === 1740) for (const n of heroes) {
       await p.locator('.app > div').first().getByRole('button', { name: n, exact: true }).click();
-      for (const [i, t] of ['Abilities', 'Against ' + n, 'Builds'].entries()) if (n !== 'Wraith' || i !== 1) { await p.tap(t); await fits(p, `${at}hero ${n} ${t}`); }
+      for (const [i, t] of ['Abilities', 'Against ' + n, 'Builds'].entries()) if (n !== 'Wraith' || i !== 1) {
+        await p.tap(t); await fits(p, `${at}hero ${n} ${t}`);
+        if (i === 0) for (const k of [1, 2, 3]) { await p.locator('[role=dialog] [aria-pressed]').nth(k).click(); await fits(p, `${at}hero ${n} ability ${k + 1}`); }
+      }
       await close();
     }
     await p.tap('Items');
