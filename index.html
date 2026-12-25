@@ -154,9 +154,6 @@
 </div>
 </x-if>
 
-<x-if value="{{ toast }}">
-<div class="up" key="{{ toast.key }}" role="status" style="position:absolute;left:32px;right:32px;bottom:{{ toastY }}px;height:92px;background:#f1e4c8;color:#191918;border-radius:6px;display:flex;align-items:center;gap:18px;padding:0 14px;box-shadow:0 14px 50px #000"><x-if value="{{ toast.p }}"><span class="it" style="width:64px;height:64px;border-radius:3px;background-color:{{ toast.bg }};background-position:{{ toast.p }}"></span></x-if><x-if value="{{ toast.hd }}"><span class="hd" style="width:64px;height:64px;background-position:{{ toast.hd }}"></span></x-if><span style="flex:1;font-size:27px;font-weight:700">{{ toast.x }}</span><x-if value="{{ toast.undo }}"><button class="btn" onclick="{{ undo }}" style="height:64px;padding:0 30px;font-size:23px;color:#f1e4c8">Undo</button></x-if></div>
-</x-if>
 </div>
 </template>
 

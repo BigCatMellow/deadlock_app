@@ -78,6 +78,7 @@ const server = http.createServer((q, r) => {
   const had = (await p.saved()).build.length;
   await p.locator('[title="Fleetfoot"]').click({ button: 'right' });
   assert.notEqual((await p.saved()).build.length, had);
+  assert.equal(await p.getByText('Undo').count(), 0, 'no pop-up after a change');
   await p.tap('Match'); await p.tap('Search');
   await p.keyboard.type('hea', { delay: 40 });
   assert.equal(await p.inputValue('#q'), 'hea');
@@ -125,7 +126,7 @@ const server = http.createServer((q, r) => {
     await p.tap('Edit team'); await fits(p, at + 'pick team');
     await p.locator('[role=dialog] [title*=" · "]').first().click(); assert.equal((await p.saved()).allies.length, 2); await p.tap('Done');
     await fits(p, at + 'Team of two');
-    await p.locator('[title*=" · "]').first().click(); assert.equal((await p.saved()).allies.length, 3); assert.equal(await p.locator('[role=status]').count(), 0, 'no pop-up');
+    await p.locator('[title*=" · "]').first().click(); assert.equal((await p.saved()).allies.length, 3);
     await p.locator('[title^="Remove "]').last().click(); assert.equal((await p.saved()).allies.length, 2);
     for (let i = 2; i < 6; i++) await p.locator('[title*=" · "]').first().click();
     assert.equal(await p.locator('[title*=" · "]').count(), 0, 'a full team gets no suggestions'); await fits(p, at + 'Team full');

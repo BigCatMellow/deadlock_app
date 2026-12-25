@@ -35,7 +35,6 @@ class App extends View.Component {
       tag: null,
       q: '',
       abil: 0,
-      toast: null,
       still: false,
       splash: true,
       intro: true,
@@ -100,7 +99,6 @@ class App extends View.Component {
     removeEventListener('resize', this.onResize);
     removeEventListener('keydown', this.onKey);
     document.removeEventListener('fullscreenchange', this.onFull);
-    clearTimeout(this.timer);
   }
   componentDidUpdate(props, was) {
     this.after(was);
@@ -127,7 +125,7 @@ class App extends View.Component {
   fullscreen() {
     this.setState({ menu: null });
     if (document.fullscreenElement) document.exitFullscreen();
-    else document.documentElement.requestFullscreen().catch(() => this.say('Full screen is blocked here'));
+    else document.documentElement.requestFullscreen().catch(() => {});
   }
   // Switching to a hero always resets the build, and moves you off the other team.
   play(id, pn) {
@@ -197,15 +195,12 @@ class App extends View.Component {
     const on = this.ink(h.c);
     return `--c:${h.c};--on:${on};--lite:${this.lite(h.c)};--icon:${on === '#ffffff' ? 'brightness(0) invert(1)' : 'brightness(0)'}`;
   }
-  say(x, o, change) {
-    const s = this.state,
-      snap = { hero: s.hero, pn: s.pn, foes: s.foes, allies: s.allies, build: s.build, bought: s.bought };
-    clearTimeout(this.timer);
-    this.timer = setTimeout(() => this.setState({ toast: null }), 5000);
-    this.setState({ ...(change || {}), menu: null, toast: { key: Date.now(), bg: '#d8cfbb', x, undo: !!change, snap, ...(o || {}) } });
+  // Make a change and close the open menu.
+  apply(change) {
+    this.setState({ ...change, menu: null });
   }
   push(e) {
-    this.setState((s) => ({ stack: [...s.stack, e], abil: e.type === 'hero' ? e.abil || 0 : s.abil, menu: null, toast: null }));
+    this.setState((s) => ({ stack: [...s.stack, e], abil: e.type === 'hero' ? e.abil || 0 : s.abil, menu: null }));
   }
   edit(p) {
     this.setState((s) => ({ stack: [...s.stack.slice(0, -1), { ...s.stack[s.stack.length - 1], ...p }] }));
@@ -213,20 +208,11 @@ class App extends View.Component {
   // Into the build at the front of its price row, new or already there.
   first(id) {
     const s = this.state;
-    if (s.bought.includes(id)) return this.say(this.it(id).n + ' is already bought', { p: this.ip(id), bg: this.tint(id) });
-    this.say(
-      this.it(id).n + (s.build.includes(id) ? ' moved to the front' : ' added'),
-      { p: this.ip(id), bg: this.tint(id) },
-      { build: [id, ...s.build.filter((x) => x !== id)] },
-    );
+    if (!s.bought.includes(id)) this.apply({ build: [id, ...s.build.filter((x) => x !== id)] });
   }
   drop(id) {
     const s = this.state;
-    this.say(
-      this.it(id).n + ' removed',
-      { p: this.ip(id), bg: this.tint(id) },
-      { build: s.build.filter((x) => x !== id), bought: s.bought.filter((x) => x !== id) },
-    );
+    this.apply({ build: s.build.filter((x) => x !== id), bought: s.bought.filter((x) => x !== id) });
   }
   short(h) {
     return h.name.length < 11 ? h.name : h.name.split(' ').pop();
@@ -658,22 +644,18 @@ class App extends View.Component {
         cols: 1,
         items: [
           mi('New match', 15, () =>
-            this.say(
-              'New match',
-              {},
-              {
-                foes: [],
-                allies: [s.hero],
-                build: this.plan(s.hero, s.pn || 0),
-                bought: [],
-                tab: 'match',
-                stack: [{ type: 'pick', who: 'foes' }],
-              },
-            ),
+            this.apply({
+              foes: [],
+              allies: [s.hero],
+              build: this.plan(s.hero, s.pn || 0),
+              bought: [],
+              tab: 'match',
+              stack: [{ type: 'pick', who: 'foes' }],
+            }),
           ),
           mi('Change hero', 14, () => this.push({ type: 'pick', who: 'me' })),
           mi('Change build', 12, v.openBuilds),
-          mi('Clear purchases', 3, () => this.say('Purchases cleared', {}, { build: [...s.bought, ...s.build], bought: [] })),
+          mi('Clear purchases', 3, () => this.apply({ build: [...s.bought, ...s.build], bought: [] })),
         ],
       };
     if (s.menu === 'filter') {
@@ -687,12 +669,6 @@ class App extends View.Component {
     }
     v.closeAll = () => this.setState({ stack: [] });
     v.back = () => this.setState({ stack: s.stack.slice(0, -1) });
-    v.toast = s.toast;
-    v.toastY = 144;
-    v.undo = () => {
-      clearTimeout(this.timer);
-      this.setState({ ...((s.toast || {}).snap || {}), toast: null });
-    };
     if (!top) return v;
     const sh = (v.sheet = { key: s.stack.length + top.type + (top.id || top.who || top.need || ''), h: 1880, c: cream, title: null, x: true, done: false });
     const T = top.type;
@@ -754,26 +730,26 @@ class App extends View.Component {
             .filter((x) => this.II[x] !== undefined && this.it(x).t > 2)
             .slice(0, 4)
             .map((x) => this.tile(x)),
-          use: () => this.say('Using ' + b.n, { hd: f.hd }, { ...this.play(id, n), stack: [], tab: 'match' }),
+          use: () => this.apply({ ...this.play(id, n), stack: [], tab: 'match' }),
         })),
         acts: [
           mine
             ? { n: 'Your hero ✓', cls: '', go: v.back }
             : foe
               ? null
-              : { n: 'Play ' + h.name, cls: 'pri', go: () => this.say('Playing ' + h.name, { hd: f.hd }, { ...this.play(id, 0), stack: [], tab: 'match' }) },
+              : { n: 'Play ' + h.name, cls: 'pri', go: () => this.apply({ ...this.play(id, 0), stack: [], tab: 'match' }) },
           ...(mine
             ? []
             : [
                 {
-                  n: foe ? 'Remove enemy' : 'Add enemy',
+                  n: foe ? 'Remove enemy' : s.foes.length > 5 ? 'Enemies full' : 'Add enemy',
                   cls: '',
                   go: () =>
                     foe
-                      ? this.say(h.name + ' removed', { hd: f.hd }, { foes: s.foes.filter((x) => x !== id) })
+                      ? this.apply({ foes: s.foes.filter((x) => x !== id) })
                       : s.foes.length > 5
-                        ? this.say('Enemy team is full')
-                        : this.say(h.name + ' added to enemies', { hd: f.hd }, { foes: [...s.foes, id], allies: s.allies.filter((x) => x !== id) }),
+                        ? null
+                        : this.apply({ foes: [...s.foes, id], allies: s.allies.filter((x) => x !== id) }),
                 },
               ]),
           { n: 'Compare', cls: '', go: () => this.push({ type: 'cmp', a: s.hero === id ? s.foes[0] || 'paradox' : s.hero, b: id }) },
@@ -860,7 +836,7 @@ class App extends View.Component {
               return;
             }
             if (w === 'me' && top.first) return this.setState({ ...this.play(h.id, 0), stack: [{ type: 'pick', who: 'foes' }] });
-            if (w === 'me') return this.say('Playing ' + h.name, { hd: this.card(h.id).hd }, { ...this.play(h.id, 0), stack: [], tab: 'match' });
+            if (w === 'me') return this.apply({ ...this.play(h.id, 0), stack: [], tab: 'match' });
             this.setState({ stack: [...s.stack.slice(0, -2), { ...s.stack[s.stack.length - 2], [w]: h.id }] });
           },
         });
