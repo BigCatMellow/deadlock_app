@@ -227,6 +227,68 @@ class App extends View.Component {
       { build: s.build.filter((x) => x !== id), bought: [...s.bought.filter((x) => x !== id), id] },
     );
   }
+  short(h) {
+    return h.name.length < 11 ? h.name : h.name.split(' ').pop();
+  }
+  // One role per hero, by the first tag that defines it: [tag, what adding one brings].
+  role(h) {
+    return (
+      [
+        ['Healing', 'Brings a healer'],
+        ['Tank / brawler', 'Brings a tank'],
+        ['Assassin', 'Brings a diver'],
+        ['Control', 'Brings control'],
+        ['Gunplay', 'Brings a gunner'],
+      ].find(([tag]) => h.tags.includes(tag)) || ['Spirit', 'Brings spirit burst']
+    );
+  }
+  // Heroes to add to your team, with one short reason each. Same rules of thumb as the full site's Team builder:
+  // fill what the team lacks, answer the enemy's two biggest threats, then bring a role nobody has.
+  suggest() {
+    const s = this.state,
+      team = s.allies.map((id) => this.he(id)),
+      free = this.D.heroes.filter((h) => !s.allies.includes(h.id) && !s.foes.includes(h.id)),
+      found = new Map();
+    if (team.length > 5) return [];
+    const is = (tag) => (h) => h.tags.includes(tag);
+    const note = (test, why) => free.filter(test).forEach((h) => found.set(h.id, [...new Set([...(found.get(h.id) || []), why])]));
+    if (team.length > 1) {
+      const guns = team.filter((h) => h.mix[0] >= 35).length,
+        spirit = team.filter((h) => h.mix[2] >= 45).length,
+        most = team.length - 1;
+      if (!team.some(is('Healing'))) note(is('Healing'), 'Adds healing');
+      if (guns >= most && spirit <= 1) note((h) => h.mix[2] >= 60, 'Adds spirit damage');
+      else if (spirit >= most && guns <= 1) note((h) => h.mix[0] >= 50, 'Adds gun damage');
+      if (!team.some(is('Control'))) note(is('Control'), 'Adds control');
+      if (!team.some(is('Tank / brawler'))) note(is('Tank / brawler'), 'Adds a front line');
+    }
+    const answers = {
+      dive: ['Control', 'Locks down their divers'],
+      heal: ['Assassin', 'Bursts through healing'],
+      gun: ['Tank / brawler', 'Soaks their gunfire'],
+      spirit: ['Tank / brawler', 'Soaks their spirit'],
+    };
+    const count = {};
+    s.foes.forEach((id) => this.kinds(this.he(id)).forEach((k) => (count[k] = (count[k] || 0) + 1)));
+    Object.keys(answers)
+      .filter((k) => count[k])
+      .sort((a, b) => count[b] - count[a])
+      .filter((k, i, all) => all.findIndex((x) => answers[x][0] === answers[k][0]) === i)
+      .slice(0, 2)
+      .forEach((k) => note(is(answers[k][0]), answers[k][1]));
+    // Most reasons first; between equals, take turns so the row shows different reasons.
+    const turns = {};
+    const out = [...found]
+      .map(([id, why]) => [id, why, (turns[why[0]] = (turns[why[0]] || 0) + 1)])
+      .sort((a, b) => b[1].length - a[1].length || a[2] - b[2])
+      .slice(0, 6);
+    const have = team.map((h) => this.role(h)[0]);
+    free.forEach((h) => {
+      const [role, why] = this.role(h);
+      if (out.length < 6 && !found.has(h.id) && !have.includes(role)) out.push([h.id, [why]]);
+    });
+    return out.map(([id, why]) => ({ id, why: why[0], all: why.join(' · ') }));
+  }
   kinds(h) {
     const o = [],
       w = h.mix[0] || 0,
@@ -370,7 +432,7 @@ class App extends View.Component {
         );
       return {
         ...this.card(id),
-        short: h.name.split(' ').pop(),
+        short: this.short(h),
         edge: this.shade(h.c, 0.8),
         wn: (h.ab[k] || {}).n,
         wt: w[1],
@@ -448,23 +510,40 @@ class App extends View.Component {
         ? this.card(s.allies[i], { mark: s.allies[i] === s.hero ? 'You' : null })
         : { name: 'Add', dark: '#201f1d', he: '-9999px 0', nm: '-9999px 0', ring: '2px #6d6759', o: 1, mark: '+', go: v.pickAllies },
     );
+    const tips = (top ? top.type === 'pick' && top.who === 'allies' : v.isTeam) ? this.suggest() : [];
+    v.tips = tips.map(({ id, why, all }) => {
+      const h = this.he(id),
+        change = { allies: [...s.allies, id] };
+      return {
+        why,
+        all: h.name + ' · ' + all,
+        short: this.short(h),
+        hd: this.card(id).hd,
+        edge: this.shade(h.c, 0.8),
+        add: () => (top ? this.setState(change) : (this.say(h.name + ' added to your team', { hd: this.card(id).hd }, change), Show.voice(id))),
+      };
+    });
+    v.hasTips = !!tips.length;
     const go = (tab) => () => this.setState({ tab, stack: [], menu: null }),
       hd = (id) => (id ? this.pos(this.HI[id], 11, 4) : null);
-    // Heroes shows you; Team shows who else is in the match, or two stand-ins before anyone is picked.
-    const crew = [...s.allies, ...s.foes, 'dynamo', 'abrams', 'lash'].filter((x) => x !== s.hero);
+    // Heroes shows you; Team shows your teammates only, or a plain icon until there are some.
+    const crew = s.allies
+      .filter((x) => x !== s.hero)
+      .slice(0, 3)
+      .map((x, i) => ({ p: hd(x), m: i ? -18 : 0 }));
     v.dock = [
       ['Match', 'match', { ui: this.up(15) }],
-      ['Heroes', 'heroes', { h1: hd(s.hero) }],
+      ['Heroes', 'heroes', { crew: [{ p: hd(s.hero), m: 0 }] }],
       ['Items', 'items', { ui: this.up(12) }],
-      ['Team', 'team', { h1: hd(crew[0]), h2: hd(crew[1]) }],
+      ['Team', 'team', { crew, alone: !crew.length }],
       ['More', 'more', { ui: this.up(16) }],
     ].map(([n, id, o]) => {
       const on = id === 'more' ? s.menu === 'more' : s.tab === id && s.menu !== 'more';
       return {
         n,
         ui: null,
-        h1: null,
-        h2: null,
+        crew: [],
+        alone: false,
         ...o,
         cur: on ? 'page' : 'false',
         bg: on ? cream : 'transparent',

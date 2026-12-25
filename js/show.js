@@ -324,6 +324,7 @@
     },
     splash,
     greet,
+    voice,
     // Meeting a hero: introduction and voice together.
     meet(id) {
       intro(id);
