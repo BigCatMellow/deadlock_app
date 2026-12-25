@@ -22,10 +22,11 @@ It remembers your match in this browser. Right-click an item to add or remove it
 | `js/view.js` | Small template renderer on top of Preact |
 | `css/app.css` | Shared styles and picture sheets |
 | `data/data.js` | Heroes, items, builds and counters, taken from the full site on 2026-12-25 |
-| `art/` | Picture sheets, one figure and one scene per hero |
+| `art/` | Picture sheets, one figure, scene and banner per hero |
 | `audio/`, `data/voices.js` | Title music, one voice recording per hero, and where each line starts |
 | `tools/hero_strength.py` | Prints the match data behind the "When" advice; run it after a balance patch |
 | `tools/item_icons.py` | Rebuilds the item picture sheet from the full site and restores the true colours |
+| `tools/hero_banners.py` | Rebuilds the Heroes page banners from the full site |
 | `tests/check.js` | Plays a match, then checks that every screen fits |
 
 ## Advice against each hero

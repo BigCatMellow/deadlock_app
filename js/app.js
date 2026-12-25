@@ -537,7 +537,15 @@ class App extends View.Component {
     v.goItems = () => this.setState({ tab: 'items', stack: [] });
     v.needs = NEED.map(([id, n], i) => ({ n, p: this.up(i), sheet: () => this.push({ type: 'grid', need: id }) }));
     v.roster = v.isHeroes
-      ? this.D.heroes.map((h) => this.card(h.id, { o: !s.tag || h.tags.includes(s.tag) ? 1 : 0.14, mark: h.id === s.hero ? 'You' : null }))
+      ? this.D.heroes.map((h) =>
+          this.card(h.id, {
+            c: h.c,
+            banner: this.art('banners', h.id),
+            logo: `art/names/${h.id}.svg`,
+            o: !s.tag || h.tags.includes(s.tag) ? 1 : 0.14,
+            mark: h.id === s.hero ? 'You' : null,
+          }),
+        )
       : [];
     v.filterLabel = s.tag || 'Filter';
     v.filterCls = s.tag ? 'pri' : '';
