@@ -19,6 +19,7 @@ It remembers your match in this browser. Right-click an item to add or remove it
 | `index.html` | All the markup, as one template |
 | `js/app.js` | State, actions and every value the template shows |
 | `js/show.js` | Startup splash, hero introductions and voice lines |
+| `js/names.js` | How each hero's name comes in; the same file as `src/features/hero-names.js` of the full site |
 | `js/view.js` | Small template renderer on top of Preact |
 | `css/app.css` | Shared styles and picture sheets |
 | `data/data.js` | Heroes, items, builds and counters, taken from the full site on 2026-12-25 |

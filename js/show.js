@@ -20,7 +20,9 @@
     return loaded.get(url);
   }
   const layers = (id) => ['art/scenes/' + id + '.webp', 'art/figures/' + id + '.webp', 'art/names/' + id + '.svg'];
-  const warm = (id) => Promise.all(layers(id).map(load));
+  const letters = new Map(); // the lettering as elements, for names.js
+  const warm = (id) =>
+    Promise.all([...layers(id).map(load), letters.get(id) || window.HeroNames.load(layers(id)[2]).then((l) => l && letters.set(id, l))]);
   const soon = (work, ms) => Promise.race([work, new Promise((ok) => setTimeout(ok, ms))]);
 
   // ---- the layer: same size and scale as the app, so everything inside uses design pixels
@@ -53,18 +55,19 @@
     const me = now;
     if (!me || me.leaving) return;
     me.leaving = true;
+    me.el.querySelector('.hero-letters')?.remove();
     me.el.style.pointerEvents = 'none';
     hush(title);
     me.el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' });
     setTimeout(() => now === me && close(), 200);
   }
   // Keys: [ms, style, easing to the next key]. Holds the first and last style at the ends.
-  function run(me, name, keys) {
+  function run(me, what, keys) {
     const at = (ms) => Math.min(1, ms / me.total);
     const frames = keys.map(([ms, style, easing]) => ({ offset: at(ms), ...style, ...(easing ? { easing } : {}) }));
     if (keys[0][0] > 0) frames.unshift({ offset: 0, ...keys[0][1] });
     if (at(keys[keys.length - 1][0]) < 1) frames.push({ offset: 1, ...keys[keys.length - 1][1] });
-    me.el.querySelector(name).animate(frames, { duration: me.total, fill: 'both' });
+    (typeof what === 'string' ? me.el.querySelector(what) : what).animate(frames, { duration: me.total, fill: 'both' });
   }
   const end = (me) => {
     me.timer = setTimeout(() => now === me && close(), me.total);
@@ -102,7 +105,7 @@
     );
     if (!ready || last !== id) return;
     const h = hero(id),
-      HOLD = 2100,
+      HOLD = 2300,
       x = (ms) => HOLD + ms;
     const ink =
       parseInt(h.c.slice(1, 3), 16) * 0.299 + parseInt(h.c.slice(3, 5), 16) * 0.587 + parseInt(h.c.slice(5, 7), 16) * 0.114 > 118 ? '#141413' : '#fff';
@@ -147,16 +150,32 @@
     ]);
     const hid = { clipPath: 'inset(-10% 100% -10% 0)', transform: 'translateX(-28px)' },
       shown = { clipPath: 'inset(-10% -2% -10% 0)', transform: 'none' };
-    run(me, '.name', [
-      [1000, hid, OUT],
-      [1400, shown],
-      [x(0), shown, BACK],
-      [x(320), hid],
-    ]);
+    // The name comes in the hero's own way (names.js); once it has landed the untouched picture takes over. Otherwise it wipes in.
+    const own = window.HeroNames.enter(id, letters.get(id), me.el.querySelector('.name'));
+    const tags = own ? Math.max(1300, own.land - 150) : 1300;
+    if (own) {
+      const step = (o) => ({ ...shown, opacity: o });
+      run(me, own.svg, [
+        [own.land + 40, { opacity: 1 }],
+        [own.land + 40, { opacity: 0 }],
+      ]);
+      run(me, '.name', [
+        [own.land, step(0)],
+        [own.land, step(1)],
+        [x(0), step(1), BACK],
+        [x(320), { ...hid, opacity: 1 }],
+      ]);
+    } else
+      run(me, '.name', [
+        [1000, hid, OUT],
+        [1400, shown],
+        [x(0), shown, BACK],
+        [x(320), hid],
+      ]);
     const up = { opacity: 0, transform: 'translateY(10px) scale(1.15)' };
     run(me, '.tags', [
-      [1300, up, 'cubic-bezier(.2,1.4,.4,1)'],
-      [1580, on],
+      [tags, up, 'cubic-bezier(.2,1.4,.4,1)'],
+      [tags + 280, on],
       [x(0), on, BACK],
       [x(320), up],
     ]);
