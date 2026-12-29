@@ -528,7 +528,7 @@ class App extends View.Component {
   }
   // Hero sheet: the whole figure stands in the space above the tabs. Wide, short figures sit higher so the name clears them.
   stand(h, sheet) {
-    const body = Math.max(690, Math.min(760, Math.round(sheet * 0.4))),
+    const body = Math.max(740, Math.min(790, Math.round(sheet * 0.43))),
       room = sheet - body - 212,
       k = Math.min(1000 / h.fig[0], (room - 30) / h.fig[1]),
       fw = Math.round(h.fig[0] * k),
@@ -996,12 +996,12 @@ class App extends View.Component {
       v.H = {
         ...f,
         ...this.stand(h, s.fit.sheet),
-        tabs: [tab('Abilities', 'kit'), tab('How to play', 'play'), ...(mine ? [] : [tab('Against', 'vs')]), tab('Builds', 'builds')],
-        isPlay: top.view === 'play',
+        tabs: [tab('Abilities', 'kit'), ...(mine ? [] : [tab('Against', 'vs')]), tab('Builds', 'builds')],
+        // The short version. The eight tips are for before a game, so they are in the Companion (owner, 2026-12-29).
         how: {
           plan: h.play.plan,
           combo: h.play.combo.map(([i, n], j) => ({ n, p: this.ap(id, i), next: j > 0 })),
-          tips: h.play.tips.map(([i, n, x]) => ({ n, x, p: this.ap(id, i) })),
+          all: () => window.open('../deadlock/dist/web/#hero/' + id + '/play', '_blank', 'noopener'),
         },
         isKit: top.view === 'kit',
         isVs: top.view === 'vs',

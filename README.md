@@ -45,7 +45,8 @@ Cooldowns are the starting ones; upgrades and items shorten them.
 
 ## How to play each hero
 
-The *How to play* tab has a plan, a basic combo and eight tips per hero (`play` in `data/data.js`; the first number is the ability).
+Each hero has a plan, a basic combo and eight tips (`play` in `data/data.js`; the first number is the ability). A hero's *Abilities* tab shows the plan and the combo;
+the tips are for before a game, so all eight are on the Companion's *How to play* tab, one press away. Compare still picks a few of them for a matchup.
 Written 2026-12-25 from the abilities' text and numbers on deadlock-api.com, plus
 [deadlockitembuilder.com](https://deadlockitembuilder.com/how-to-play/wraith), and for Wraith
 [deadlockpatchnotes.com](https://www.deadlockpatchnotes.com/heroes/wraith),

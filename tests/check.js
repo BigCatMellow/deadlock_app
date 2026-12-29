@@ -272,8 +272,9 @@ const server = http.createServer((q, r) => {
     const heroes = await p.evaluate(() => DLDATA.heroes.map((x) => x.name));
     if (h === 1740) for (const n of heroes) {
       await p.locator('.app > div').first().getByRole('button', { name: n, exact: true }).click();
-      for (const [i, t] of ['Abilities', 'How to play', 'Against', 'Builds'].entries()) if (n !== 'Wraith' || t !== 'Against') {
+      for (const [i, t] of ['Abilities', 'Against', 'Builds'].entries()) if (n !== 'Wraith' || t !== 'Against') {
         await p.tap(t); await fits(p, `${at}hero ${n} ${t}`);
+        if (i === 0) assert.ok(await p.locator('.kit').evaluate((e) => e.querySelector('.plan').textContent && e.querySelectorAll('.combo .ab').length > 2 && e.scrollHeight <= e.clientHeight + 1 && [...e.children].every((c, j, all) => !j || c.getBoundingClientRect().top >= all[j - 1].getBoundingClientRect().bottom + 8 * innerWidth / 1080)), `${n}: plan and combo fit above the abilities`);
         if (i === 0) for (const k of [1, 2, 3]) { await p.locator('[role=dialog] [aria-pressed]').nth(k).click(); await fits(p, `${at}hero ${n} ability ${k + 1}`); }
       }
       await close();
