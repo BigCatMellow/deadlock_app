@@ -112,3 +112,6 @@ nav{isolation:isolate}
 #slip{position:absolute;left:0;top:0;z-index:-1;pointer-events:none}#slip svg{display:block;overflow:visible}
 #slip .near{fill:#0008;transform:translate(0,3px)}#slip .edge{fill:#a8956c}#slip .face{fill:#f1e4c8}#slip .marks{fill:none;stroke:#a8956c;stroke-width:.8;opacity:.5;stroke-linecap:round}
 #spent{display:inline-block;color:#7fe0c4;font-weight:800;font-variant-numeric:tabular-nums}#spent:empty{display:none}
+.app .ready{position:absolute;top:24px;left:24px;display:flex;align-items:center;gap:10px;font-size:26px;font-weight:700}
+.app .ready[role=status]{background:#191918eb;border-left:6px solid var(--c);padding:0 20px;line-height:64px;color:#f1e4c8}
+.app .ready .btn{height:64px;padding:0 20px;font-size:25px}

@@ -91,6 +91,35 @@ const server = http.createServer((q, r) => {
   assert.equal((await p.saved()).foes.length, 0);
   await p.context().close();
 
+  // Companion handoff: default on pick, then a live update with a purchase in progress.
+  {
+    const p = await open(1080, 1740), other = await p.context().newPage();
+    await other.goto(url + 'manifest.webmanifest');
+    const send = (hero, at, items) => other.evaluate(({ hero, at, items }) =>
+      localStorage.setItem('deadlock-match-ready-v1', JSON.stringify({ v: 1, hero, builds: { [hero]: { at, items } } })), { hero, at, items });
+    await send('haze', 1, ['glass-cannon', 'bad-id', 'extra-health']);
+    await p.tap('Haze'); await p.tap('Done');
+    assert.deepEqual((await p.saved()).build, ['glass-cannon', 'extra-health']);
+    await fits(p, 'ready');
+    await send('haze', 2, ['extra-health', 'glass-cannon']);
+    await p.waitForFunction(() => JSON.parse(localStorage.getItem('deadlock-app-1')).used.haze === 2);
+    assert.deepEqual((await p.saved()).build, ['extra-health', 'glass-cannon']);
+    await p.tap('Match menu'); await p.tap('Change build');
+    assert.equal(await p.getByText('Your build', { exact: true }).count(), 1);
+    await fits(p, 'your builds'); await p.keyboard.press('Escape');
+    await p.locator('[data-item="glass-cannon"]').click();
+    await send('haze', 3, ['close-quarters', 'glass-cannon']);
+    await p.getByText('Use updated build').waitFor({ timeout: 4000 });
+    assert.deepEqual((await p.saved()).build, ['extra-health']);
+    await fits(p, 'update'); await p.tap('Use updated build');
+    assert.deepEqual((await p.saved()).bought, ['glass-cannon']);
+    assert.deepEqual((await p.saved()).build, ['close-quarters']);
+    await send('ivy', 4, ['extra-health']); await p.tap('Not now'); await p.reload();
+    assert.equal((await p.saved()).hero, 'haze');
+    assert.equal(await p.getByText('Not now').count(), 0);
+    await p.context().close();
+  }
+
   // With motion on: the splash plays and ends by itself, a hero from Heroes gets an introduction, an enemy does not
   {
     const ctx = await browser.newContext({ viewport: { width: 1080, height: 1790 } }), p = await ctx.newPage(), show = (k) => p.locator('.show.' + k);

@@ -1,6 +1,8 @@
 // All app state and behaviour. renderVals() returns everything index.html shows.
 const SAVE = 'deadlock-app-1';
-const KEEP = ['tab', 'hero', 'pn', 'foes', 'allies', 'build', 'bought', 'color', 'still', 'splash', 'intro', 'sound'];
+const READY = 'deadlock-match-ready-v1';
+const YOUR_BUILD = -1;
+const KEEP = ['used', 'tab', 'hero', 'pn', 'foes', 'allies', 'build', 'bought', 'color', 'still', 'splash', 'intro', 'sound'];
 const FULL_SITE = 'https://bigcatmellow.github.io/deadlock/';
 
 class App extends View.Component {
@@ -16,7 +18,8 @@ class App extends View.Component {
       this.II[x.id] = i;
     });
     this.shop = D.items.filter((x) => !x.lim && x.t <= 4);
-    this.state = { ...this.fresh(), ...this.load(), fit: this.fit() };
+    this.state = { used: {}, ...this.fresh(), ...this.load(), fit: this.fit() };
+    Object.assign(this.state, this.readReady());
   }
   // First visit: choose your hero, then the enemies.
   fresh() {
@@ -92,11 +95,23 @@ class App extends View.Component {
       }),
     );
     document.addEventListener('fullscreenchange', (this.onFull = () => this.forceUpdate()));
+    this.onStorage = (e) => {
+      if (e.key === READY || e.key === null) this.setState(this.readReady());
+    };
+    this.onVisible = () => {
+      if (document.hidden) clearTimeout(this.noticeTimer);
+      else this.setState(this.readReady());
+    };
+    addEventListener('storage', this.onStorage);
+    document.addEventListener('visibilitychange', this.onVisible);
     this.after({});
     FX.after(this.state, {}, null, this.state.fit.k, (id) => this.it(id).cost || 0);
     Show.splash();
   }
   componentWillUnmount() {
+    clearTimeout(this.noticeTimer);
+    removeEventListener('storage', this.onStorage);
+    document.removeEventListener('visibilitychange', this.onVisible);
     removeEventListener('resize', this.onResize);
     removeEventListener('keydown', this.onKey);
     document.removeEventListener('fullscreenchange', this.onFull);
@@ -113,6 +128,10 @@ class App extends View.Component {
       top = s.stack[s.stack.length - 1],
       old = (was.stack || [])[(was.stack || []).length - 1];
     this.save();
+    // Give the player time to see the sign after closing the picker or returning to Match.
+    clearTimeout(this.noticeTimer);
+    if (s.notice && !top && s.tab === 'match' && !document.hidden)
+      this.noticeTimer = setTimeout(() => this.setState({ notice: false }), 4500);
     document.documentElement.classList.toggle('still', s.still);
     Show.set({ splash: s.splash, intro: s.intro, sound: s.sound, still: s.still });
     if (top && top.type === 'cmp' && (!old || old.a !== top.a || old.b !== top.b)) Show.greet(top.a, top.b);
@@ -132,15 +151,50 @@ class App extends View.Component {
     if (document.fullscreenElement) document.exitFullscreen();
     else document.documentElement.requestFullscreen().catch(() => {});
   }
-  // Switching to a hero always resets the build, and moves you off the other team.
+  // Only the Companion writes READY. Keep its lists separate from the live match.
+  readReady() {
+    const s = this.state, ready = {};
+    let data;
+    try {
+      data = JSON.parse(localStorage.getItem(READY));
+    } catch {
+      return { ready, latest: null, notice: false };
+    }
+    if (data?.v === 1) {
+      for (const { id } of this.D.heroes) {
+        const b = data.builds?.[id];
+        if (!Number.isSafeInteger(b?.at) || b.at < 1 || !Array.isArray(b.items)) continue;
+        const items = [...new Set(b.items.filter((x) => typeof x === 'string' && Object.hasOwn(this.II, x) && !this.it(x).lim))];
+        if (items.length) ready[id] = { items, at: b.at };
+      }
+    }
+    const latest = typeof data?.hero === 'string' && Object.hasOwn(ready, data.hero) ? data.hero : null;
+    const change = { ready, latest, notice: !!ready[s.hero] && s.notice };
+    // On first launch Wraith is only a placeholder behind the picker.
+    const own = ready[s.hero];
+    if (own && own.at !== s.used[s.hero] && !s.bought.length && !s.stack.some((e) => e.first))
+      Object.assign(change, this.personal(s.hero, own));
+    return change;
+  }
+  personal(id, list) {
+    const s = this.state, bought = id === s.hero ? s.bought : [];
+    return {
+      pn: YOUR_BUILD,
+      bought,
+      build: list.items.filter((x) => !bought.includes(x)),
+      used: { ...s.used, [id]: list.at },
+      notice: !bought.length,
+    };
+  }
+  // Explicit popular build choices still take precedence over the hero default.
   play(id, pn) {
-    const s = this.state;
+    const s = this.state, list = s.ready[id];
     if (id !== s.hero || s.stack.some((e) => e.first)) Show.meet(id);
     return {
       hero: id,
-      pn,
-      build: this.plan(id, pn),
-      bought: [],
+      ...(pn === undefined && list
+        ? this.personal(id, list)
+        : { pn: pn ?? 0, build: this.plan(id, pn ?? 0), bought: [], notice: false }),
       foes: s.foes.filter((x) => x !== id),
       allies: [id, ...s.allies.filter((x) => x !== s.hero && x !== id)].slice(0, 6),
     };
@@ -428,9 +482,11 @@ class App extends View.Component {
     }
     const extra = Object.keys(against).filter((id) => !mine.includes(id)),
       tier = (id) => Math.min(this.it(id).t, 4),
-      rows = [1, 2, 3, 4]
-        .map((t) => ({ t, cost: [800, 1600, 3200, 6400][t - 1], ids: [...mine, ...extra].filter((id) => tier(id) === t) }))
-        .filter((r) => r.ids.length);
+      rows = s.pn === YOUR_BUILD
+        ? [{ cost: 'Buy', ids: s.build }, { cost: 'Vs', ids: extra }, { cost: 'Got', ids: s.bought }].filter((r) => r.ids.length)
+        : [1, 2, 3, 4]
+          .map((t) => ({ t, cost: [800, 1600, 3200, 6400][t - 1], ids: [...mine, ...extra].filter((id) => tier(id) === t) }))
+          .filter((r) => r.ids.length);
     const room = s.fit.h - 124 - 330 - 122 - 18 * 2 - 20;
     let cols = 5,
       wide,
@@ -461,6 +517,7 @@ class App extends View.Component {
         face = vs ? Math.min(40, Math.floor((wide - 36 + 7 * (vs.length - 1)) / vs.length)) : 0;
       return this.tile(id, {
         id,
+        price: s.pn === YOUR_BUILD && !got ? this.it(id).cost : null,
         vsIds: (vs || []).join(' '),
         got: got + '',
         o: got ? 0.28 : 1,
@@ -482,6 +539,7 @@ class App extends View.Component {
     const items = ({ t, ids }) => {
       const out = ids.map((id) => tile(id)),
         used = [];
+      if (!t) return out;
       WANT.forEach((want) => {
         const id = liked.find((x) => tier(x) === t && !used.includes(x) && hits(this.it(x), want[0]));
         if (!id || out.length % cols === 0 || used.length > 2) return;
@@ -588,6 +646,16 @@ class App extends View.Component {
     });
     v.pickFoes = () => this.push({ type: 'pick', who: 'foes' });
     v.pickAllies = () => this.push({ type: 'pick', who: 'allies' });
+    const pending = [s.latest, s.hero].find((id) => id && s.ready[id] && s.ready[id].at !== s.used[id]);
+    if (pending) {
+      const h = this.he(pending);
+      v.offer = {
+        vars: this.theme(h),
+        label: pending === s.hero ? 'Use updated build' : 'Use ' + h.name + ' build',
+        use: () => this.apply(this.play(pending)),
+        skip: () => this.apply({ used: { ...s.used, [pending]: s.ready[pending].at } }),
+      };
+    } else if (s.notice && !s.bought.length) v.notice = 'Your ' + mh.name + ' build is ready';
     v.order = this.order(s, hits);
     v.openBuild = () => this.push({ type: 'build' });
     v.openBuilds = () => this.push({ type: 'hero', id: s.hero, view: 'builds' });
@@ -715,7 +783,9 @@ class App extends View.Component {
             this.apply({
               foes: [],
               allies: [s.hero],
-              build: this.plan(s.hero, s.pn || 0),
+              ...(s.pn === YOUR_BUILD && s.ready[s.hero]
+                ? this.personal(s.hero, s.ready[s.hero])
+                : { pn: Math.max(0, s.pn), build: this.plan(s.hero, Math.max(0, s.pn)), notice: false }),
               bought: [],
               tab: 'match',
               stack: [{ type: 'pick', who: 'foes' }],
@@ -782,21 +852,29 @@ class App extends View.Component {
           cls: s.build.includes(i) || s.bought.includes(i) ? '' : 'pri',
           add: () => (s.build.includes(i) || s.bought.includes(i) ? this.push({ type: 'item', id: i }) : this.first(i)),
         })),
-        builds: h.builds.map((b, n) => ({
-          n: b.n,
-          sub: b.m.toLocaleString('en-US') + ' games · ' + b.w + '% wins',
-          items: b.items
-            .filter((x) => this.II[x] !== undefined && this.it(x).t > 2)
-            .slice(0, 4)
-            .map((x) => this.tile(x)),
-          use: () => this.apply({ ...this.play(id, n), stack: [], tab: 'match' }),
-        })),
+        builds: [
+          ...(s.ready[id] ? [{
+            n: 'Your build',
+            sub: 'From Companion',
+            items: s.ready[id].items.slice(0, 4).map((x) => this.tile(x)),
+            use: () => this.apply({ ...this.play(id), stack: [], tab: 'match' }),
+          }] : []),
+          ...h.builds.map((b, n) => ({
+            n: b.n,
+            sub: b.m.toLocaleString('en-US') + ' games · ' + b.w + '% wins',
+            items: b.items
+              .filter((x) => this.II[x] !== undefined && this.it(x).t > 2)
+              .slice(0, 4)
+              .map((x) => this.tile(x)),
+            use: () => this.apply({ ...this.play(id, n), stack: [], tab: 'match' }),
+          })),
+        ],
         acts: [
           mine
             ? { n: 'Your hero ✓', cls: '', go: v.back }
             : foe
               ? null
-              : { n: 'Play ' + h.name, cls: 'pri', go: () => this.apply({ ...this.play(id, 0), stack: [], tab: 'match' }) },
+              : { n: 'Play ' + h.name, cls: 'pri', go: () => this.apply({ ...this.play(id), stack: [], tab: 'match' }) },
           ...(mine
             ? []
             : [
@@ -842,7 +920,7 @@ class App extends View.Component {
         secs,
         acts: [
           ...(got || q >= 0 ? [{ n: 'Remove', cls: '', go: () => this.drop(id) }] : [{ n: 'Add to build', cls: 'pri', go: () => this.first(id) }]),
-          ...(q >= 0 && s.build.find((i) => this.it(i).t === x.t) !== id ? [{ n: 'Buy earlier', cls: 'pri', go: () => this.first(id) }] : []),
+          ...(q >= 0 && (s.pn === YOUR_BUILD ? q > 0 : s.build.find((i) => this.it(i).t === x.t) !== id) ? [{ n: 'Buy earlier', cls: 'pri', go: () => this.first(id) }] : []),
         ],
       };
     }
@@ -852,9 +930,11 @@ class App extends View.Component {
       v.B = {
         groups: [
           ['Bought', s.bought],
-          ['Lane', by(1, 2)],
-          ['Mid', by(3, 3)],
-          ['Late', by(4, 9)],
+          ...(s.pn === YOUR_BUILD ? [['Buy in order', s.build]] : [
+            ['Lane', by(1, 2)],
+            ['Mid', by(3, 3)],
+            ['Late', by(4, 9)],
+          ]),
         ]
           .filter((g) => g[1].length)
           .map((g) => grp(...g)),
@@ -894,8 +974,8 @@ class App extends View.Component {
               this.setState({ [w]: n >= 0 ? list.filter((x) => x !== h.id) : [...list, h.id] });
               return;
             }
-            if (w === 'me' && top.first) return this.setState({ ...this.play(h.id, 0), stack: [{ type: 'pick', who: 'foes' }] });
-            if (w === 'me') return this.apply({ ...this.play(h.id, 0), stack: [], tab: 'match' });
+            if (w === 'me' && top.first) return this.setState({ ...this.play(h.id), stack: [{ type: 'pick', who: 'foes' }] });
+            if (w === 'me') return this.apply({ ...this.play(h.id), stack: [], tab: 'match' });
             this.setState({ stack: [...s.stack.slice(0, -2), { ...s.stack[s.stack.length - 2], [w]: h.id }] });
           },
         });
