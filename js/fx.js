@@ -23,6 +23,25 @@ window.FX = (() => {
     pressed = null;
   addEventListener('pointerdown', (e) => (pressed = e.target.closest?.('button')), true);
 
+  // ---- point at a hero banner: the scene of their splash comes in behind their face (both load the first time)
+  let resting = 0;
+  const load = (src) => new Promise((ok, no) => Object.assign(new Image(), { onload: () => ok(src), onerror: no, src }));
+  async function behind(b) {
+    const parts = [b.querySelector('.back'), b.querySelector('.front')], id = b.dataset.hero;
+    if (!id || !parts[0] || parts[0].dataset.in === id) return;
+    try {
+      const art = await Promise.all([load(`art/scenes/${id}.webp`), load(`art/faces/${id}.webp`)]);
+      if (b.dataset.hero !== id) return;
+      parts.forEach((e, i) => { e.style.backgroundImage = `url(${art[i]})`; e.dataset.in = id; });
+    } catch {} // without them the banner stays as it was
+  }
+  addEventListener('pointerover', (e) => {
+    clearTimeout(resting);
+    const b = e.pointerType !== 'touch' && e.target.closest?.('.banner');
+    if (b) resting = setTimeout(behind, 50, b); // not for every banner the mouse only passes
+  });
+  addEventListener('focusin', (e) => e.target.matches?.('.banner:focus-visible') && behind(e.target));
+
   // ---- the strip of worn paper behind the tab you are on (paper.js, from the practice app)
   let at = null;
   function strip(first) {

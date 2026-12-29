@@ -1,4 +1,5 @@
-"""Rebuild art/banners/<hero>.webp, the wide pictures on the Heroes page (needs Pillow).
+"""Rebuild art/banners/<hero>.webp, the wide pictures on the Heroes page, and art/faces/<hero>.webp,
+the same close-up without its scene, for the banner you point at (needs Pillow).
 
 Run: python3 tools/hero_banners.py <deadlock repo>
 Each one is the hero's scene with a close-up of their head on the right, like the full site's hero picker.
@@ -39,11 +40,12 @@ def banner(art, hero, head):
     row = Image.new('L', (WIDTH, 1))
     row.putdata([round(255 * min(1, max(0, (i - start) / fade))) for i in range(WIDTH)])
     clear = Image.new('RGBA', layer.size)
-    scene.alpha_composite(Image.composite(layer, clear, row.resize(layer.size)))
+    face = Image.composite(layer, clear, row.resize(layer.size))
+    scene.alpha_composite(face)
     # Scenes are see-through in places; without a ground those turn black with ragged edges.
     ground = Image.new('RGBA', scene.size, '#222222')
     ground.alpha_composite(scene)
-    return ground.convert('RGB')
+    return ground.convert('RGB'), face
 
 
 def main():
@@ -53,9 +55,13 @@ def main():
     text = (APP / 'data/data.js').read_text()
     heroes = json.loads(text[text.index('{') : text.rindex('}') + 1])['heroes']
     out = APP / 'art/banners'
+    faces = APP / 'art/faces'
     out.mkdir(exist_ok=True)
+    faces.mkdir(exist_ok=True)
     for hero in (h['id'] for h in heroes):
-        banner(site / 'docs/wiki/art', hero, heads[re.sub('[^a-z0-9]', '', hero)]).save(out / f'{hero}.webp', quality=86, method=6)
+        picture, face = banner(site / 'docs/wiki/art', hero, heads[re.sub('[^a-z0-9]', '', hero)])
+        picture.save(out / f'{hero}.webp', quality=86, method=6)
+        face.save(faces / f'{hero}.webp', quality=84, method=6)
     print(len(heroes), 'banners')
 
 
