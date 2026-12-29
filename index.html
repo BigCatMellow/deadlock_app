@@ -46,9 +46,9 @@
   </div>
 
   <div style="padding:0 32px;display:flex;flex-direction:column;gap:18px">
-    <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) 64px;gap:10px">
+    <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) {{ rowWidth }}px;gap:10px">
       <x-for list="{{ foes }}" as="f"><button class="btn" data-foe="{{ f.id }}" onclick="{{ f.open }}" style="height:122px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-color:{{ f.edge }}"><span class="hd" style="width:72px;height:72px;background-position:{{ f.hd }}"></span><span style="font-size:18px;white-space:nowrap">{{ f.short }}</span></button></x-for>
-      <button class="btn" onclick="{{ pickFoes }}" aria-label="Edit enemies" title="Edit enemies" style="height:122px;display:flex;align-items:center;justify-content:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#f1e4c8" stroke-width="2" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg></button>
+      <button class="btn enemy-row" onclick="{{ enemyRow }}" aria-label="{{ rowLabel }}" title="{{ rowLabel }}"><x-if value="{{ hasEnemies }}">Watch<br>out for</x-if><x-if value="{{ noEnemies }}"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#f1e4c8" stroke-width="2" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg></x-if></button>
     </div>
 
     <div class="guide-bar">
@@ -120,7 +120,17 @@
 <button onclick="{{ closeAll }}" aria-label="Close" style="position:absolute;inset:0;background:#000a"></button>
 <div class="up {{ sheet.cls }}" key="{{ sheet.key }}" role="dialog" aria-modal="true" aria-label="{{ sheet.label }}" style="{{ sheet.vars }};position:absolute;left:0;right:0;bottom:0;max-height:{{ fit.sheet }}px;height:{{ sheet.h }}px;background:#191918;border-top:3px solid {{ sheet.c }};border-radius:16px 16px 0 0;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 -20px 80px #000">
 
-  <x-if value="{{ sheet.title }}"><div style="flex:none;height:96px;display:flex;align-items:center;padding:0 24px 0 32px;gap:16px"><h2 class="cap" style="margin:0;flex:1;font-size:36px;color:#f1e4c8">{{ sheet.title }}</h2><x-if value="{{ sheet.done }}"><button class="btn pri" onclick="{{ back }}" style="height:60px;padding:0 34px;font-size:24px">Done</button></x-if><x-if value="{{ sheet.x }}"><button class="btn" onclick="{{ back }}" aria-label="Close" style="width:60px;height:60px;font-size:26px">✕</button></x-if></div></x-if>
+  <x-if value="{{ sheet.title }}"><div style="flex:none;height:96px;display:flex;align-items:center;padding:0 24px 0 32px;gap:16px"><h2 class="cap" style="margin:0;flex:1;font-size:36px;color:#f1e4c8">{{ sheet.title }}</h2><x-if value="{{ sheet.watch }}"><button class="btn" onclick="{{ editEnemies }}" style="height:60px;padding:0 24px;font-size:22px">Edit enemies</button></x-if><x-if value="{{ sheet.done }}"><button class="btn pri" onclick="{{ back }}" style="height:60px;padding:0 34px;font-size:24px">Done</button></x-if><x-if value="{{ sheet.x }}"><button class="btn" onclick="{{ back }}" aria-label="Close" style="width:60px;height:60px;font-size:26px">✕</button></x-if></div></x-if>
+
+  <x-if value="{{ sheet.watch }}">
+    <div class="watch-list"><x-for list="{{ watch }}" as="f">
+      <button class="watch-row" style="{{ f.vars }}" onclick="{{ f.open }}" aria-label="{{ f.name }}">
+        <span class="he" style="background-position:{{ f.he }}"></span>
+        <span class="watch-copy"><b class="cap">{{ f.name }}</b><strong>{{ f.ability.n }}</strong><span>{{ f.ability.x }}</span></span>
+        <span class="watch-icon"><span class="ab" style="background-position:{{ f.ability.p }}"></span></span>
+      </button>
+    </x-for></div>
+  </x-if>
 
   <x-if value="{{ sheet.hero }}">
   <div style="position:relative;flex:1;min-height:0;overflow:hidden;background:{{ H.dark }}"><img key="{{ H.scene }}" src="{{ H.scene }}" alt="" style="position:absolute;left:0;top:0;width:1080px;height:1160px"><img key="{{ H.fig }}" src="{{ H.fig }}" alt="{{ H.name }}" style="position:absolute;left:{{ H.fx }}px;bottom:{{ H.fy }}px;width:{{ H.fw }}px;height:{{ H.fh }}px"><div style="position:absolute;inset:auto 0 0;height:380px;background:linear-gradient(transparent,#191918 94%)"></div>

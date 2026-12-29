@@ -737,6 +737,11 @@ class App extends View.Component {
       };
     });
     v.pickFoes = () => this.push({ type: 'pick', who: 'foes' });
+    v.hasEnemies = s.foes.length > 0;
+    v.noEnemies = !v.hasEnemies;
+    v.enemyRow = v.hasEnemies ? () => this.push({ type: 'watch' }) : v.pickFoes;
+    v.rowLabel = v.hasEnemies ? 'Watch out for' : 'Edit enemies';
+    v.rowWidth = v.hasEnemies ? 128 : 64;
     v.pickAllies = () => this.push({ type: 'pick', who: 'allies' });
     const pending = [s.latest, s.hero].find((id) => id && s.ready[id] && s.ready[id].at !== s.used[id]);
     const edit = this.guideEdit(s.guides);
@@ -925,6 +930,13 @@ class App extends View.Component {
     if (!top) return v;
     const sh = (v.sheet = { key: s.stack.length + top.type + (top.id || top.who || top.need || ''), h: 1880, c: cream, title: null, x: true, done: false });
     const T = top.type;
+    if (T === 'watch') {
+      Object.assign(sh, { watch: true, title: 'Watch out for', h: 128 + 258 * s.foes.length });
+      v.editEnemies = () => this.edit({ type: 'pick', who: 'foes' });
+      v.watch = v.foes.slice(0, s.foes.length).map((f) => ({
+        ...f, vars: this.theme(this.he(f.id)), ability: this.beat(f.id).watch[0],
+      }));
+    }
     if (T === 'guides') {
       const row = (name, ids, active, pick) => ({
         name, short: this.guideLabel(name, 470), active: String(active),
@@ -1014,7 +1026,10 @@ class App extends View.Component {
                   cls: '',
                   go: () =>
                     foe
-                      ? this.apply({ foes: s.foes.filter((x) => x !== id) })
+                      ? this.apply({
+                          foes: s.foes.filter((x) => x !== id),
+                          stack: s.foes.length === 1 ? s.stack.filter((e) => e.type !== 'watch') : s.stack,
+                        })
                       : s.foes.length > 5
                         ? null
                         : this.apply({ foes: [...s.foes, id], allies: s.allies.filter((x) => x !== id) }),

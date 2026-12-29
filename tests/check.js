@@ -166,6 +166,22 @@ const server = http.createServer((q, r) => {
     await p.context().close();
   }
 
+  // All six primary threats fit, and each card leads directly to Against.
+  {
+    const p = await open(1080, 1740);
+    await p.tap('Wraith');
+    for (const n of ['Bebop', 'Sinclair', 'Shiv', 'Haze', 'Abrams', 'Seven']) await p.tap(n);
+    await p.tap('Done'); await p.tap('Watch out for');
+    const rows = p.locator('.watch-row');
+    assert.equal(await rows.count(), 6);
+    assert.match(await rows.first().innerText(), /Stay behind cover/);
+    await fits(p, 'watch-out');
+    await rows.first().click();
+    assert.equal(await p.locator('[role=dialog] .hue').filter({hasText:'Against'}).count(), 1);
+    await p.keyboard.press('Escape'); await p.tap('Edit enemies'); await p.tap('Done');
+    await p.context().close();
+  }
+
   // With motion on: the splash plays and ends by itself, a hero from Heroes gets an introduction, an enemy does not
   {
     const ctx = await browser.newContext({ viewport: { width: 1080, height: 1790 } }), p = await ctx.newPage(), show = (k) => p.locator('.show.' + k);
