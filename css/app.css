@@ -54,6 +54,11 @@ a{color:#f1e4c8}a:hover{color:#fff}
 .banner:is(:hover,:focus-visible)>[data-in]{opacity:1;transform:none}
 .banner:is(:hover,:focus-visible):has([data-in])::before{background:linear-gradient(90deg,#0009,#0003 42%,transparent 62%)}
 .still .banner .back{transform:none;transition:none}
+/* The same behind the heroes in the windows where you pick one: their cutout stands in front already */
+.tile:not(.banner)>.back{position:absolute;inset:0;opacity:0;transform:scale(1.12);filter:brightness(1.35) saturate(1.15);background-size:cover;background-position:50% 30%;transition:opacity .2s ease,transform .3s cubic-bezier(.16,.84,.3,1)}
+.tile:not(.banner):is(:hover,:focus-visible)>.back[data-in]{opacity:1;transform:none}
+.still .tile:not(.banner)>.back{transform:none;transition:none}
+@media(prefers-reduced-motion:reduce){.tile:not(.banner)>.back{transform:none;transition:none}}
 @media(prefers-reduced-motion:reduce){.banner .back{transform:none;transition:none}}
 
 /* The same pictures in front of each enemy on Team: the face is framed per hero, so they all line up */
