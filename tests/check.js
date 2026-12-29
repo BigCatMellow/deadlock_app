@@ -105,7 +105,7 @@ const server = http.createServer((q, r) => {
     await p.waitForFunction(() => JSON.parse(localStorage.getItem('deadlock-app-1')).used.haze === 2);
     assert.deepEqual((await p.saved()).build, ['extra-health', 'glass-cannon']);
     await p.tap('Match menu'); await p.tap('Change build');
-    assert.equal(await p.getByText('Your build', { exact: true }).count(), 1);
+    assert.equal(await p.locator('.guide-option').getByText('Your build', { exact: true }).count(), 1);
     await fits(p, 'your builds'); await p.keyboard.press('Escape');
     await p.locator('[data-item="glass-cannon"]').click();
     await send('haze', 3, ['close-quarters', 'glass-cannon']);
@@ -117,6 +117,35 @@ const server = http.createServer((q, r) => {
     await send('ivy', 4, ['extra-health']); await p.tap('Not now'); await p.reload();
     assert.equal((await p.saved()).hero, 'haze');
     assert.equal(await p.getByText('Not now').count(), 0);
+    await p.context().close();
+  }
+
+  // A guide without a default list, switching both ways and editing during play.
+  {
+    const p = await open(1080, 1740);
+    await p.tap('Haze'); await p.tap('Done');
+    const update = (items) => p.evaluate((items) => {
+      const guides = [{ name: 'vs spirit', items }, { name: 'Lane', items: ['extra-health', 'close-quarters'] }];
+      for (let i = 2; i < 12; i++) guides.push({ name: i + '<img>'.repeat(50), items });
+      localStorage.setItem('deadlock-match-ready-v1', JSON.stringify({ v: 1, guides: { haze: guides } }));
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, items);
+    await update(['glass-cannon', 'extra-health']);
+    await p.tap('Choose build'); await fits(p, 'named guides');
+    assert.equal(await p.locator('.guide-option').count(), 17);
+    await p.tap('vs spirit'); await p.locator('[data-item="glass-cannon"]').click();
+    await p.tap('Choose build'); await p.tap('Lane');
+    assert.deepEqual((await p.saved()).bought, ['glass-cannon']);
+    await p.tap('Choose build'); await p.tap('vs spirit');
+    assert.deepEqual((await p.saved()).build, ['extra-health']);
+    await update(['glass-cannon', 'close-quarters']);
+    assert.deepEqual((await p.saved()).build, ['extra-health']);
+    await p.tap('Use updated guide'); await p.reload();
+    assert.deepEqual((await p.saved()).build, ['close-quarters']);
+    assert.match(await p.locator('.next-buy').innerText(), /Close Quarters/);
+    await fits(p, 'following guide');
+    await p.tap('Choose build'); await p.tap('Lane'); await p.tap('Undo'); await p.tap('Skip');
+    assert.deepEqual((await p.saved()).build, ['close-quarters', 'extra-health']);
     await p.context().close();
   }
 

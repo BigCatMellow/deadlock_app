@@ -2,7 +2,7 @@
 const SAVE = 'deadlock-app-1';
 const READY = 'deadlock-match-ready-v1';
 const YOUR_BUILD = -1;
-const KEEP = ['used', 'tab', 'hero', 'pn', 'foes', 'allies', 'build', 'bought', 'color', 'still', 'splash', 'intro', 'sound'];
+const KEEP = ['outside', 'guide', 'used', 'tab', 'hero', 'pn', 'foes', 'allies', 'build', 'bought', 'color', 'still', 'splash', 'intro', 'sound'];
 const FULL_SITE = 'https://bigcatmellow.github.io/deadlock/';
 
 class App extends View.Component {
@@ -18,7 +18,7 @@ class App extends View.Component {
       this.II[x.id] = i;
     });
     this.shop = D.items.filter((x) => !x.lim && x.t <= 4);
-    this.state = { used: {}, ...this.fresh(), ...this.load(), fit: this.fit() };
+    this.state = { outside: [], guide: null, used: {}, ...this.fresh(), ...this.load(), fit: this.fit() };
     Object.assign(this.state, this.readReady());
   }
   // First visit: choose your hero, then the enemies.
@@ -153,48 +153,95 @@ class App extends View.Component {
   }
   // Only the Companion writes READY. Keep its lists separate from the live match.
   readReady() {
-    const s = this.state, ready = {};
+    const s = this.state, ready = {}, guides = {};
+    const clean = (ids) => Array.isArray(ids)
+      ? [...new Set(ids.filter((x) => typeof x === 'string' && Object.hasOwn(this.II, x) && !this.it(x).lim))]
+      : [];
     let data;
     try {
       data = JSON.parse(localStorage.getItem(READY));
     } catch {
-      return { ready, latest: null, notice: false };
+      return { ready, guides, latest: null, notice: false };
     }
     if (data?.v === 1) {
       for (const { id } of this.D.heroes) {
+        const lists = data.guides?.[id];
+        if (Array.isArray(lists)) {
+          guides[id] = [];
+          for (const entry of lists.slice(0, 12)) {
+            const name = typeof entry?.name === 'string' && entry.name.trim();
+            const items = clean(entry?.items);
+            if (name && items.length && !guides[id].some((g) => g.name === name)) guides[id].push({ name, items });
+          }
+        }
         const b = data.builds?.[id];
         if (!Number.isSafeInteger(b?.at) || b.at < 1 || !Array.isArray(b.items)) continue;
-        const items = [...new Set(b.items.filter((x) => typeof x === 'string' && Object.hasOwn(this.II, x) && !this.it(x).lim))];
+        const items = clean(b.items);
         if (items.length) ready[id] = { items, at: b.at };
       }
     }
     const latest = typeof data?.hero === 'string' && Object.hasOwn(ready, data.hero) ? data.hero : null;
-    const change = { ready, latest, notice: !!ready[s.hero] && s.notice };
+    const change = { ready, guides, latest, notice: !!(ready[s.hero] || s.guide) && s.notice };
+    // A named guide has no timestamp. Compare the ordered ids with the last accepted or declined revision.
+    if (s.guide) {
+      const edit = this.guideEdit(guides);
+      if (edit && !s.bought.length) Object.assign(change, this.personal(s.hero, edit));
+      return change;
+    }
     // On first launch Wraith is only a placeholder behind the picker.
     const own = ready[s.hero];
     if (own && own.at !== s.used[s.hero] && !s.bought.length && !s.stack.some((e) => e.first))
       Object.assign(change, this.personal(s.hero, own));
     return change;
   }
-  personal(id, list) {
-    const s = this.state, bought = id === s.hero ? s.bought : [];
+  guideLabel(name, width) {
+    const ctx = this.measure ||= document.createElement('canvas').getContext('2d');
+    ctx.font = '700 26px "Roboto Condensed", sans-serif';
+    const chars = Array.from(name.slice(0, 120));
+    if (name.length <= 120 && ctx.measureText(name).width <= width) return name;
+    while (chars.length && ctx.measureText(chars.join('') + '\u2026').width > width) chars.pop();
+    return chars.join('') + '\u2026';
+  }
+  guideEdit(guides) {
+    const { hero, guide } = this.state;
+    const live = guide && guides[hero]?.find((g) => g.name === guide.name);
+    return live && live.items.join() !== guide.items.join() && live.items.join() !== guide.skipped ? live : null;
+  }
+  // Keep purchases from other guides visible, but never queue them here on undo.
+  remaining(items, bought) {
+    return {
+      bought,
+      outside: bought.filter((x) => !items.includes(x)),
+      build: items.filter((x) => !bought.includes(x)),
+    };
+  }
+  undoBuy(id) {
+    const s = this.state;
+    this.setState({
+      bought: s.bought.filter((x) => x !== id),
+      outside: s.outside.filter((x) => x !== id),
+      build: s.outside.includes(id) ? s.build : [id, ...s.build],
+    });
+  }
+  personal(id, list, reset = false) {
+    const s = this.state, bought = !reset && id === s.hero ? s.bought : [];
     return {
       pn: YOUR_BUILD,
-      bought,
-      build: list.items.filter((x) => !bought.includes(x)),
-      used: { ...s.used, [id]: list.at },
+      ...this.remaining(list.items, bought),
+      guide: list.name ? list : null,
+      used: list.name ? s.used : { ...s.used, [id]: list.at },
       notice: !bought.length,
     };
   }
   // Explicit popular build choices still take precedence over the hero default.
   play(id, pn) {
-    const s = this.state, list = s.ready[id];
+    const s = this.state, list = s.ready[id], bought = id === s.hero ? s.bought : [];
     if (id !== s.hero || s.stack.some((e) => e.first)) Show.meet(id);
     return {
       hero: id,
       ...(pn === undefined && list
         ? this.personal(id, list)
-        : { pn: pn ?? 0, build: this.plan(id, pn ?? 0), bought: [], notice: false }),
+        : { pn: pn ?? 0, guide: null, ...this.remaining(this.plan(id, pn ?? 0), bought), notice: false }),
       foes: s.foes.filter((x) => x !== id),
       allies: [id, ...s.allies.filter((x) => x !== s.hero && x !== id)].slice(0, 6),
     };
@@ -271,7 +318,7 @@ class App extends View.Component {
   }
   drop(id) {
     const s = this.state;
-    this.apply({ build: s.build.filter((x) => x !== id), bought: s.bought.filter((x) => x !== id) });
+    this.apply({ outside: s.outside.filter((x) => x !== id), build: s.build.filter((x) => x !== id), bought: s.bought.filter((x) => x !== id) });
   }
   short(h) {
     return h.name.length < 11 ? h.name : h.name.split(' ').pop();
@@ -487,7 +534,7 @@ class App extends View.Component {
         : [1, 2, 3, 4]
           .map((t) => ({ t, cost: [800, 1600, 3200, 6400][t - 1], ids: [...mine, ...extra].filter((id) => tier(id) === t) }))
           .filter((r) => r.ids.length);
-    const room = s.fit.h - 124 - 330 - 122 - 18 * 2 - 20;
+    const room = s.fit.h - 124 - 330 - 122 - 18 * 3 - 72 - 20;
     let cols = 5,
       wide,
       tall;
@@ -529,11 +576,12 @@ class App extends View.Component {
         faces: (vs || []).map((f, i) => ({ p: this.card(f).hd, w: face, gap: i ? -7 : 0 })),
         plus: !!want,
         icon: want ? this.up(want[3] && spirit(id) ? want[3] : want[2]) : null,
-        ring: vs ? '3px #d99a3c' : want ? '1px #6d6759' : '0px transparent',
-        cross: () =>
-          this.setState(
-            got ? { bought: s.bought.filter((x) => x !== id), build: [id, ...s.build] } : { bought: [...s.bought, id], build: s.build.filter((x) => x !== id) },
-          ),
+        ring: id === s.build[0] ? '4px #7fe0c4' : vs ? '3px #d99a3c' : want ? '1px #6d6759' : '0px transparent',
+        cross: () => got ? this.undoBuy(id) : this.setState({
+          bought: [...s.bought, id],
+          outside: s.build.includes(id) ? s.outside : [...s.outside, id],
+          build: s.build.filter((x) => x !== id),
+        }),
       });
     };
     const items = ({ t, ids }) => {
@@ -647,7 +695,15 @@ class App extends View.Component {
     v.pickFoes = () => this.push({ type: 'pick', who: 'foes' });
     v.pickAllies = () => this.push({ type: 'pick', who: 'allies' });
     const pending = [s.latest, s.hero].find((id) => id && s.ready[id] && s.ready[id].at !== s.used[id]);
-    if (pending) {
+    const edit = this.guideEdit(s.guides);
+    if (edit) {
+      v.offer = {
+        vars: this.theme(mh),
+        label: 'Use updated guide',
+        use: () => this.apply(this.personal(s.hero, edit)),
+        skip: () => this.apply({ guide: { ...s.guide, skipped: edit.items.join() } }),
+      };
+    } else if (pending) {
       const h = this.he(pending);
       v.offer = {
         vars: this.theme(h),
@@ -656,9 +712,19 @@ class App extends View.Component {
         skip: () => this.apply({ used: { ...s.used, [pending]: s.ready[pending].at } }),
       };
     } else if (s.notice && !s.bought.length) v.notice = 'Your ' + mh.name + ' build is ready';
+    const next = s.build[0], last = s.bought.at(-1);
+    v.follow = {
+      name: s.guide?.name || (s.pn === YOUR_BUILD ? 'Your build' : mh.builds[s.pn]?.n || 'Builds'),
+      next: next && this.it(next).n,
+      price: next && this.it(next).cost,
+      done: !next,
+      skip: s.build.length > 1 && (() => this.setState({ build: [s.build[1], next, ...s.build.slice(2)] })),
+      undo: last && (() => this.undoBuy(last)),
+    };
+    v.follow.short = this.guideLabel(v.follow.name, 308);
     v.order = this.order(s, hits);
     v.openBuild = () => this.push({ type: 'build' });
-    v.openBuilds = () => this.push({ type: 'hero', id: s.hero, view: 'builds' });
+    v.openBuilds = () => this.push({ type: 'guides' });
     v.goItems = () => this.setState({ tab: 'items', stack: [] });
     v.needs = NEED.map(([id, n], i) => ({ n, p: this.up(i), sheet: () => this.push({ type: 'grid', need: id }) }));
     v.roster = v.isHeroes
@@ -783,17 +849,20 @@ class App extends View.Component {
             this.apply({
               foes: [],
               allies: [s.hero],
-              ...(s.pn === YOUR_BUILD && s.ready[s.hero]
-                ? this.personal(s.hero, s.ready[s.hero])
+              ...(s.guide
+                ? this.personal(s.hero, s.guides[s.hero]?.find((g) => g.name === s.guide.name) || s.guide, true)
+                : s.pn === YOUR_BUILD && s.ready[s.hero]
+                ? this.personal(s.hero, s.ready[s.hero], true)
                 : { pn: Math.max(0, s.pn), build: this.plan(s.hero, Math.max(0, s.pn)), notice: false }),
               bought: [],
+              outside: [],
               tab: 'match',
               stack: [{ type: 'pick', who: 'foes' }],
             }),
           ),
           mi('Change hero', 14, () => this.push({ type: 'pick', who: 'me' })),
           mi('Change build', 12, v.openBuilds),
-          mi('Clear purchases', 3, () => this.apply({ build: [...s.bought, ...s.build], bought: [] })),
+          mi('Clear purchases', 3, () => this.apply({ build: [...s.bought.filter((id) => !s.outside.includes(id)), ...s.build], bought: [], outside: [] })),
         ],
       };
     if (s.menu === 'filter') {
@@ -810,6 +879,22 @@ class App extends View.Component {
     if (!top) return v;
     const sh = (v.sheet = { key: s.stack.length + top.type + (top.id || top.who || top.need || ''), h: 1880, c: cream, title: null, x: true, done: false });
     const T = top.type;
+    if (T === 'guides') {
+      const row = (name, ids, active, pick) => ({
+        name, short: this.guideLabel(name, 470), active: String(active),
+        price: soul(ids.reduce((sum, id) => sum + this.it(id).cost, 0)),
+        items: ids.slice(0, 4).map((id) => this.tile(id)),
+        use: () => this.apply({ ...pick(), stack: [], tab: 'match' }),
+      });
+      const own = s.ready[s.hero];
+      v.guides = [
+        ...(own ? [row('Your build', own.items, !s.guide && s.pn === YOUR_BUILD, () => this.personal(s.hero, own))] : []),
+        ...(s.guides[s.hero] || []).map((g) => row(g.name, g.items, s.guide?.name === g.name, () => this.personal(s.hero, g))),
+        ...mh.builds.map((b, i) => row(b.n, this.plan(s.hero, i), s.pn === i, () => this.play(s.hero, i))),
+      ];
+      const height = Math.min(132, Math.floor((s.fit.sheet - 128) / v.guides.length));
+      Object.assign(sh, { guides: true, title: mh.name + ' builds', c: mh.c, h: 128 + height * v.guides.length });
+    }
     if (T === 'hero') {
       const id = top.id,
         h = this.he(id),

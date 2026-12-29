@@ -115,3 +115,17 @@ nav{isolation:isolate}
 .app .ready{position:absolute;top:24px;left:24px;display:flex;align-items:center;gap:10px;font-size:26px;font-weight:700}
 .app .ready[role=status]{background:#191918eb;border-left:6px solid var(--c);padding:0 20px;line-height:64px;color:#f1e4c8}
 .app .ready .btn{height:64px;padding:0 20px;font-size:25px}
+.guide-bar,.next-buy,.app .guide-name,.app .guide-option{display:flex;align-items:center;gap:12px}
+.guide-bar{height:72px;background:#201f1d;border-left:6px solid var(--c);padding-right:10px}
+.app .guide-name,.app .guide-option{font:700 26px "Roboto Condensed",sans-serif;padding:0 16px;color:#f1e4c8}
+.app .guide-name{width:376px;height:100%;justify-content:space-between;background:#302e29}
+.next-buy{flex:1;justify-content:center;font-size:22px;font-weight:700}
+.next-buy b,.guide-option b{color:#7fe0c4}
+.guide-bar .btn{height:52px;padding:0 14px;font-size:19px}
+.guides{display:grid;flex:1;grid-auto-rows:1fr;gap:8px;padding:0 30px 24px}
+.app .guide-option{background:#292824;border-left:6px solid transparent;border-radius:4px}
+.app .guide-option:hover{background:#403d37}
+.app .guide-option[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 20%,#201f1d)}
+.guide-option span:first-child{flex:1;text-align:left}
+.guide-option .it{width:62px;height:62px;border-radius:3px}
+.guide-option b{font-size:23px;width:156px;text-align:right}

@@ -51,6 +51,13 @@
       <button class="btn" onclick="{{ pickFoes }}" aria-label="Edit enemies" title="Edit enemies" style="height:122px;display:flex;align-items:center;justify-content:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#f1e4c8" stroke-width="2" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg></button>
     </div>
 
+    <div class="guide-bar">
+      <button class="row guide-name" onclick="{{ openBuilds }}" title="{{ follow.name }}" aria-label="Choose build"><span dir="auto">{{ follow.short }}</span><b>&#9662;</b></button>
+      <x-if value="{{ follow.next }}"><span class="next-buy"><b class="cap">Next</b>{{ follow.next }}<b>{{ follow.price }}</b></span></x-if>
+      <x-if value="{{ follow.done }}"><span class="next-buy">No items left</span></x-if>
+      <x-if value="{{ follow.skip }}"><button class="btn" onclick="{{ follow.skip }}">Skip</button></x-if>
+      <x-if value="{{ follow.undo }}"><button class="btn" onclick="{{ follow.undo }}" title="Undo last purchase">Undo</button></x-if>
+    </div>
     <x-if value="{{ order.empty }}"><button class="btn" onclick="{{ openBuilds }}" style="height:344px;font-size:34px">Pick a build</button></x-if>
     <div class="order" style="display:flex;flex-direction:column;gap:14px;padding-bottom:20px"><x-for list="{{ order.rows }}" as="r"><div style="display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px"><span style="font-size:33px;font-weight:800;line-height:1;padding-top:8px;color:#7fe0c4">{{ r.cost }}</span><div style="display:grid;grid-template-columns:repeat({{ order.cols }},minmax(0,1fr));gap:10px"><x-for list="{{ r.items }}" as="i"><button class="tile" key="{{ i.id }}" data-item="{{ i.id }}" data-vs="{{ i.vsIds }}" onclick="{{ i.cross }}" oncontextmenu="{{ i.quick }}" aria-pressed="{{ i.got }}" aria-label="{{ i.say }}" title="{{ i.n }}" style="position:relative;display:flex;flex-direction:column;border-radius:4px;overflow:hidden;height:{{ order.tall }}px;background:{{ i.c }};opacity:{{ i.o }};box-shadow:0 0 0 {{ i.ring }}"><span class="it" style="width:100%;height:{{ order.wide }}px;background-position:{{ i.p }}"></span><span style="flex:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 3px;font-size:{{ order.font }}px;font-weight:700;line-height:1;color:{{ i.ink }}">{{ i.n }}</span><x-if value="{{ i.price }}"><span style="position:absolute;left:0;top:{{ order.wide }}px;transform:translateY(-100%);background:#191918eb;color:#7fe0c4;padding:1px 6px;font-size:18px;font-weight:800">{{ i.price }}</span></x-if><x-if value="{{ i.mark }}"><span class="tick" style="position:absolute;top:5px;right:5px;background:#191918;color:#f1e4c8;border-radius:3px;font-size:18px;font-weight:700;padding:3px 8px">{{ i.mark }}</span></x-if><x-if value="{{ i.vs }}"><span class="vs" style="position:absolute;top:0;right:0;height:42px;background:#d99a3c;border-radius:0 0 0 4px;display:flex;align-items:center;padding:0 2px 0 6px"><b style="font-size:20px;line-height:1;color:#191918;padding-right:2px">vs</b><x-for list="{{ i.faces }}" as="f"><span class="hd" style="margin-left:{{ f.gap }}px;flex:none;width:{{ f.w }}px;height:{{ f.w }}px;background-position:{{ f.p }}"></span></x-for></span></x-if><x-if value="{{ i.plus }}"><span style="position:absolute;top:0;right:0;height:42px;background:#f1e4c8;border-radius:0 0 0 4px;display:flex;align-items:center;gap:3px;padding:0 7px"><b style="font-size:32px;line-height:1;color:#191918">+</b><span class="ui" style="width:34px;height:34px;filter:brightness(0);background-position:{{ i.icon }}"></span></span></x-if></button></x-for></div></div></x-for></div>
   </div>
@@ -136,8 +143,17 @@
   <div style="flex:none;padding:20px 32px 28px;display:flex;gap:12px"><x-for list="{{ I.acts }}" as="b"><button class="btn {{ b.cls }}" onclick="{{ b.go }}" style="flex:1;height:84px;font-size:27px">{{ b.n }}</button></x-for></div>
   </x-if>
 
+  <x-if value="{{ sheet.guides }}">
+    <div class="guides"><x-for list="{{ guides }}" as="g">
+      <button class="row guide-option" onclick="{{ g.use }}" aria-label="{{ g.name }}" aria-pressed="{{ g.active }}" title="{{ g.name }}">
+        <span dir="auto">{{ g.short }}</span>
+        <x-for list="{{ g.items }}" as="i"><span class="it" style="background-color:{{ i.c }};background-position:{{ i.p }}"></span></x-for>
+        <b>{{ g.price }}</b>
+      </button>
+    </x-for></div>
+  </x-if>
   <x-if value="{{ sheet.build }}">
-  <div style="flex:1;padding:0 32px 28px;display:flex;flex-direction:column;gap:18px"><x-for list="{{ B.groups }}" as="g"><div style="display:flex;flex-direction:column;gap:12px"><div class="cap" style="display:flex;justify-content:space-between;font-size:22px;color:#c9c1b0"><span>{{ g.n }}</span><span style="color:#7fe0c4">{{ g.cost }}</span></div><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px"><x-for list="{{ g.items }}" as="i"><x-use part="tile"></x-use></x-for></div></div></x-for><div style="flex:1"></div><div style="display:flex;gap:12px"><button class="btn" onclick="{{ openBuilds }}" style="flex:1;height:78px;font-size:25px">Popular builds</button><button class="btn" onclick="{{ goItems }}" style="flex:1;height:78px;font-size:25px">Add items</button></div></div>
+  <div style="flex:1;padding:0 32px 28px;display:flex;flex-direction:column;gap:18px"><x-for list="{{ B.groups }}" as="g"><div style="display:flex;flex-direction:column;gap:12px"><div class="cap" style="display:flex;justify-content:space-between;font-size:22px;color:#c9c1b0"><span>{{ g.n }}</span><span style="color:#7fe0c4">{{ g.cost }}</span></div><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px"><x-for list="{{ g.items }}" as="i"><x-use part="tile"></x-use></x-for></div></div></x-for><div style="flex:1"></div><div style="display:flex;gap:12px"><button class="btn" onclick="{{ openBuilds }}" style="flex:1;height:78px;font-size:25px">Change build</button><button class="btn" onclick="{{ goItems }}" style="flex:1;height:78px;font-size:25px">Add items</button></div></div>
   </x-if>
 
   <x-if value="{{ sheet.grid }}"><div style="padding:0 32px 28px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px"><x-for list="{{ G }}" as="i"><x-use part="tile"></x-use></x-for></div></x-if>
