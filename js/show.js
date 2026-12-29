@@ -105,7 +105,7 @@
     );
     if (!ready || last !== id) return;
     const h = hero(id),
-      HOLD = 2750,
+      HOLD = 4900,
       x = (ms) => HOLD + ms;
     const ink =
       parseInt(h.c.slice(1, 3), 16) * 0.299 + parseInt(h.c.slice(3, 5), 16) * 0.587 + parseInt(h.c.slice(5, 7), 16) * 0.114 > 118 ? '#141413' : '#fff';
@@ -173,17 +173,17 @@
         [x(320), hid],
       ]);
     const up = { opacity: 0, transform: 'translateY(10px) scale(1.15)' };
-    // The tags slam on one at a time once the name is there: boom, boom... boom. The last one hits hardest.
+    // The tags slam on one at a time once the name is there: one, two... and the third makes the point: a long pause and a much harder hit.
     const shake = [];
     me.el.querySelectorAll('.tags b').forEach((tag, i, all) => {
-      const hit = tags + [0, 170, 520][Math.min(i, 2)],
+      const hit = Math.max(tags, [0, 2500, 4000][Math.min(i, 2)]), // ms from the tap
         hard = i === all.length - 1;
       run(me, tag, [
-        [hit - 110, { opacity: 0, scale: hard ? '2.7' : '2.1' }, 'cubic-bezier(.5,0,.9,.5)'],
+        [hit - 110, { opacity: 0, scale: hard ? '3.6' : '1.9' }, 'cubic-bezier(.5,0,.9,.5)'],
         [hit, { opacity: 1, scale: '.92' }, 'ease-out'],
         [hit + 120, { opacity: 1, scale: '1' }],
       ]);
-      shake.push([hit, { translate: '0 0' }], [hit + 35, { translate: `0 ${hard ? 12 : 5}px` }], [hit + 140, { translate: '0 0' }]);
+      shake.push([hit, { translate: '0 0' }], [hit + 35, { translate: `0 ${hard ? 22 : 5}px` }], [hit + (hard ? 110 : 140), { translate: hard ? '0 -7px' : '0 0' }], [hit + 220, { translate: '0 0' }]);
     });
     if (shake.length) run(me, '.copy', shake);
     run(me, '.tags', [
