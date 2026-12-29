@@ -149,6 +149,23 @@ const server = http.createServer((q, r) => {
     await p.context().close();
   }
 
+  // The largest threat wins, ties follow Companion order, and a purchase covers the threat.
+  {
+    const p = await open(1080, 1740), advice = p.locator('.advice');
+    await p.tap('Wraith'); await p.tap('Haze'); await p.tap('Abrams'); await p.tap('Done');
+    assert.match(await advice.innerText(), /Bullet Resilience/);
+    assert.equal(await advice.locator('.hd').count(), 2);
+    await p.tap('Not now');
+    assert.match(await advice.innerText(), /Healbane/);
+    await p.tap('Buy next');
+    assert.equal((await p.saved()).build[0], 'healbane');
+    await p.locator('[data-item="healbane"]').click();
+    assert.match(await advice.innerText(), /Warp Stone/);
+    await p.tap('Match menu'); await p.tap('New match'); await p.tap('Done');
+    assert.equal(await advice.count(), 0);
+    await p.context().close();
+  }
+
   // With motion on: the splash plays and ends by itself, a hero from Heroes gets an introduction, an enemy does not
   {
     const ctx = await browser.newContext({ viewport: { width: 1080, height: 1790 } }), p = await ctx.newPage(), show = (k) => p.locator('.show.' + k);

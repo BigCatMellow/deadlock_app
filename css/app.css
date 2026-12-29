@@ -129,3 +129,12 @@ nav{isolation:isolate}
 .guide-option span:first-child{flex:1;text-align:left}
 .guide-option .it{width:62px;height:62px;border-radius:3px}
 .guide-option b{font-size:23px;width:156px;text-align:right}
+.advice{display:flex;align-items:center;gap:14px;padding:0 10px;margin-top:-18px;background:#272622;border-left:6px solid var(--c);box-shadow:inset 0 1px #ffffff1a}
+.app .advice .it{width:62px;height:62px;border-radius:3px}
+.advice .reason{display:flex;flex-direction:column;flex:1;color:#d5cbb6;font-size:21px}
+.advice strong{font-size:25px;color:#f1e4c8}
+.advice strong b{color:#7fe0c4;margin-left:6px;font-size:21px}
+.advice .targets{display:flex;margin-left:9px}
+.advice .hd{width:52px;height:52px;margin-left:-9px}
+.app .advice .btn{height:54px;padding:0 20px;font-size:20px}
+.advice .queued{color:#7fe0c4;padding:0 20px}

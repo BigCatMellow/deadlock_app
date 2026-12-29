@@ -2,7 +2,17 @@
 const SAVE = 'deadlock-app-1';
 const READY = 'deadlock-match-ready-v1';
 const YOUR_BUILD = -1;
-const KEEP = ['outside', 'guide', 'used', 'tab', 'hero', 'pn', 'foes', 'allies', 'build', 'bought', 'color', 'still', 'splash', 'intro', 'sound'];
+// Same tie order and answers as Companion's threat-answer.js. mix is [weapon, vitality, spirit].
+const THREATS = [
+  { id: 'heal', why: 'Cuts their healing', items: ['healbane', 'toxic-bullets', 'decay'],
+    matches: (h) => h.tags.includes('Healing') || h.vs.items.some(([id]) => id === 'healbane') },
+  { id: 'gun', why: 'Take less gun damage', items: ['bullet-resilience', 'metal-skin'], matches: (h) => h.mix[0] >= h.mix[2] },
+  { id: 'spirit', why: 'Take less spirit damage', items: ['spirit-resilience', 'spellbreaker'], matches: (h) => h.mix[2] >= h.mix[0] },
+  { id: 'stun', why: 'Shake off stuns and disables', items: ['dispel-magic', 'unstoppable'], matches: (h) => h.tags.includes('Control') },
+  { id: 'dive', why: 'Get away when they jump you', items: ['warp-stone', 'extra-stamina'], matches: (h) => h.tags.includes('Assassin') },
+];
+const ADVICE_HEIGHT = 82;
+const KEEP = ['dismissed', 'outside', 'guide', 'used', 'tab', 'hero', 'pn', 'foes', 'allies', 'build', 'bought', 'color', 'still', 'splash', 'intro', 'sound'];
 const FULL_SITE = 'https://bigcatmellow.github.io/deadlock/';
 
 class App extends View.Component {
@@ -29,6 +39,7 @@ class App extends View.Component {
       hero,
       pn: 0,
       foes: [],
+      dismissed: [],
       allies: [hero],
       build: this.plan(hero, 0),
       bought: [],
@@ -96,7 +107,7 @@ class App extends View.Component {
     );
     document.addEventListener('fullscreenchange', (this.onFull = () => this.forceUpdate()));
     this.onStorage = (e) => {
-      if (e.key === READY || e.key === null) this.setState(this.readReady());
+      if (e.key === READY || e.key === 'deadlock-enemy-team-v1' || e.key === null) this.setState(this.readReady());
     };
     this.onVisible = () => {
       if (document.hidden) clearTimeout(this.noticeTimer);
@@ -157,6 +168,11 @@ class App extends View.Component {
     const clean = (ids) => Array.isArray(ids)
       ? [...new Set(ids.filter((x) => typeof x === 'string' && Object.hasOwn(this.II, x) && !this.it(x).lim))]
       : [];
+    try {
+      this.enemyPrefs = JSON.parse(localStorage.getItem('deadlock-enemy-team-v1'));
+    } catch {
+      this.enemyPrefs = null;
+    }
     let data;
     try {
       data = JSON.parse(localStorage.getItem(READY));
@@ -506,11 +522,39 @@ class App extends View.Component {
       fh = Math.round(h.fig[1] * k);
     return { body, fw, fh, fx: Math.round((1080 - fw) / 2), fy: Math.round((room - 30 - fh) * 0.6) };
   }
+  advice(s) {
+    if (!s.foes.length) return null;
+    // Only honor a manual Companion priority for this same lineup.
+    const prefs = this.enemyPrefs;
+    const pin = Array.isArray(prefs?.team) && prefs.team.length === s.foes.length &&
+      s.foes.every((id) => prefs.team.includes(id)) && prefs.pin;
+    let best;
+    for (const threat of THREATS) {
+      if (s.dismissed.includes(threat.id) || threat.items.some((id) => s.bought.includes(id))) continue;
+      const foes = s.foes.filter((id) => threat.matches(this.he(id)));
+      if (!foes.length) continue;
+      if (!best || foes.length > best.foes.length || threat.id === pin) best = { threat, foes };
+      if (threat.id === pin) break;
+    }
+    if (!best) return null;
+    const { threat, foes } = best, item = threat.items[0];
+    return {
+      ...this.tile(item),
+      height: ADVICE_HEIGHT,
+      why: threat.why,
+      cost: this.it(item).cost,
+      faces: foes.map((id) => ({ name: this.he(id).name, p: this.card(id).hd })),
+      queued: s.build[0] === item,
+      canQueue: s.build[0] !== item,
+      buy: () => this.first(item),
+      skip: () => this.apply({ dismissed: [...s.dismissed, threat.id] }),
+    };
+  }
   // The whole build on Match, one row per price: with 1,600 souls you look at the 1600 row. Nothing has to be clicked
   // to keep it right. Counters carry "vs" and the faces they beat: any build item that does the job, then the fewest
   // extra items that leave no enemy unanswered. Space left over in a row shows what this hero's other builds buy there,
   // with an icon for what it adds. Tiles are as large as the window allows while the hero above keeps at least 330 px.
-  order(s, hits) {
+  order(s, hits, advice) {
     const mine = [...s.bought, ...s.build],
       beats = {},
       against = {};
@@ -534,7 +578,7 @@ class App extends View.Component {
         : [1, 2, 3, 4]
           .map((t) => ({ t, cost: [800, 1600, 3200, 6400][t - 1], ids: [...mine, ...extra].filter((id) => tier(id) === t) }))
           .filter((r) => r.ids.length);
-    const room = s.fit.h - 124 - 330 - 122 - 18 * 3 - 72 - 20;
+    const room = s.fit.h - 124 - 330 - 122 - 18 * 3 - 72 - 20 - (advice?.height || 0);
     let cols = 5,
       wide,
       tall;
@@ -722,7 +766,8 @@ class App extends View.Component {
       undo: last && (() => this.undoBuy(last)),
     };
     v.follow.short = this.guideLabel(v.follow.name, 308);
-    v.order = this.order(s, hits);
+    v.advice = this.advice(s);
+    v.order = this.order(s, hits, v.advice);
     v.openBuild = () => this.push({ type: 'build' });
     v.openBuilds = () => this.push({ type: 'guides' });
     v.goItems = () => this.setState({ tab: 'items', stack: [] });
@@ -848,6 +893,7 @@ class App extends View.Component {
           mi('New match', 15, () =>
             this.apply({
               foes: [],
+              dismissed: [],
               allies: [s.hero],
               ...(s.guide
                 ? this.personal(s.hero, s.guides[s.hero]?.find((g) => g.name === s.guide.name) || s.guide, true)
