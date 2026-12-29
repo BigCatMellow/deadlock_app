@@ -105,7 +105,7 @@
     );
     if (!ready || last !== id) return;
     const h = hero(id),
-      HOLD = 2300,
+      HOLD = 2750,
       x = (ms) => HOLD + ms;
     const ink =
       parseInt(h.c.slice(1, 3), 16) * 0.299 + parseInt(h.c.slice(3, 5), 16) * 0.587 + parseInt(h.c.slice(5, 7), 16) * 0.114 > 118 ? '#141413' : '#fff';
@@ -152,7 +152,7 @@
       shown = { clipPath: 'inset(-10% -2% -10% 0)', transform: 'none' };
     // The name comes in the hero's own way (names.js); once it has landed the untouched picture takes over. Otherwise it wipes in.
     const own = window.HeroNames.enter(id, letters.get(id), me.el.querySelector('.name'));
-    const tags = own ? Math.max(1300, own.land - 150) : 1300;
+    const tags = own ? Math.max(1300, own.land + 90) : 1450;
     if (own) {
       const step = (o) => ({ ...shown, opacity: o });
       run(me, own.svg, [
@@ -173,9 +173,20 @@
         [x(320), hid],
       ]);
     const up = { opacity: 0, transform: 'translateY(10px) scale(1.15)' };
+    // The tags slam on one at a time once the name is there: boom, boom... boom. The last one hits hardest.
+    const shake = [];
+    me.el.querySelectorAll('.tags b').forEach((tag, i, all) => {
+      const hit = tags + [0, 170, 520][Math.min(i, 2)],
+        hard = i === all.length - 1;
+      run(me, tag, [
+        [hit - 110, { opacity: 0, scale: hard ? '2.7' : '2.1' }, 'cubic-bezier(.5,0,.9,.5)'],
+        [hit, { opacity: 1, scale: '.92' }, 'ease-out'],
+        [hit + 120, { opacity: 1, scale: '1' }],
+      ]);
+      shake.push([hit, { translate: '0 0' }], [hit + 35, { translate: `0 ${hard ? 12 : 5}px` }], [hit + 140, { translate: '0 0' }]);
+    });
+    if (shake.length) run(me, '.copy', shake);
     run(me, '.tags', [
-      [tags, up, 'cubic-bezier(.2,1.4,.4,1)'],
-      [tags + 280, on],
       [x(0), on, BACK],
       [x(320), up],
     ]);
