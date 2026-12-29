@@ -26,6 +26,7 @@ It remembers your match in this browser. Right-click an item to add or remove it
 | `css/app.css` | Shared styles and picture sheets |
 | `data/data.js` | Heroes, items, builds and counters, taken from the full site on 2026-12-25 |
 | `art/` | Picture sheets, one figure, scene, banner and face per hero |
+| `data/components.js` | Upgrade item IDs mapped to their nonempty `components` arrays from `src/data/items.json` in the Companion (2026-12-29). Refresh with the item snapshot. |
 | `audio/`, `data/voices.js` | Title music, one voice recording per hero, and where each line starts |
 | `tools/hero_strength.py` | Prints the match data behind the "When" advice; run it after a balance patch |
 | `tools/item_icons.py` | Rebuilds the item picture sheet from the full site and restores the true colours |

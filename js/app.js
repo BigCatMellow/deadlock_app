@@ -116,7 +116,7 @@ class App extends View.Component {
     addEventListener('storage', this.onStorage);
     document.addEventListener('visibilitychange', this.onVisible);
     this.after({});
-    FX.after(this.state, {}, null, this.state.fit.k, (id) => this.it(id).cost || 0);
+    FX.after(this.state, {}, null, this.state.fit.k, this.prices(this.state.bought));
     Show.splash();
   }
   componentWillUnmount() {
@@ -132,7 +132,7 @@ class App extends View.Component {
   }
   componentDidUpdate(props, was, places) {
     this.after(was);
-    FX.after(this.state, was, places, this.state.fit.k, (id) => this.it(id).cost || 0);
+    FX.after(this.state, was, places, this.state.fit.k, this.prices(this.state.bought));
   }
   after(was) {
     const s = this.state,
@@ -261,6 +261,19 @@ class App extends View.Component {
       foes: s.foes.filter((x) => x !== id),
       allies: [id, ...s.allies.filter((x) => x !== s.hero && x !== id)].slice(0, 6),
     };
+  }
+  // Replay purchases in order. A consumed part cannot fund two upgrades.
+  // For purchased items return what was paid, for others quote the current shop price.
+  prices(order) {
+    const owned = new Set(), paid = new Map();
+    const parts = (id) => this.D.components[id] || [];
+    const quote = (id) => parts(id).reduce((cost, part) => cost - (owned.has(part) ? this.it(part).cost : 0), this.it(id).cost);
+    for (const id of order) {
+      paid.set(id, quote(id));
+      parts(id).forEach((part) => owned.delete(part));
+      owned.add(id);
+    }
+    return (id) => paid.get(id) ?? quote(id);
   }
   it(id) {
     return this.D.items[this.II[id]] || { n: '', s: [] };
@@ -522,7 +535,7 @@ class App extends View.Component {
       fh = Math.round(h.fig[1] * k);
     return { body, fw, fh, fx: Math.round((1080 - fw) / 2), fy: Math.round((room - 30 - fh) * 0.6) };
   }
-  advice(s) {
+  advice(s, price) {
     if (!s.foes.length) return null;
     // Only honor a manual Companion priority for this same lineup.
     const prefs = this.enemyPrefs;
@@ -542,7 +555,7 @@ class App extends View.Component {
       ...this.tile(item),
       height: ADVICE_HEIGHT,
       why: threat.why,
-      cost: this.it(item).cost,
+      cost: price(item),
       faces: foes.map((id) => ({ name: this.he(id).name, p: this.card(id).hd })),
       queued: s.build[0] === item,
       canQueue: s.build[0] !== item,
@@ -554,7 +567,7 @@ class App extends View.Component {
   // to keep it right. Counters carry "vs" and the faces they beat: any build item that does the job, then the fewest
   // extra items that leave no enemy unanswered. Space left over in a row shows what this hero's other builds buy there,
   // with an icon for what it adds. Tiles are as large as the window allows while the hero above keeps at least 330 px.
-  order(s, hits, advice) {
+  order(s, hits, advice, price) {
     const mine = [...s.bought, ...s.build],
       beats = {},
       against = {};
@@ -567,7 +580,7 @@ class App extends View.Component {
     mine.filter((id) => beats[id]).forEach(use);
     while (open.length) {
       const left = (id) => beats[id].filter((f) => open.includes(f)).length,
-        best = Object.keys(beats).sort((a, b) => left(b) - left(a) || this.it(a).cost - this.it(b).cost)[0];
+        best = Object.keys(beats).sort((a, b) => left(b) - left(a) || price(a) - price(b))[0];
       if (!best || !left(best)) break;
       use(best);
     }
@@ -608,7 +621,7 @@ class App extends View.Component {
         face = vs ? Math.min(40, Math.floor((wide - 36 + 7 * (vs.length - 1)) / vs.length)) : 0;
       return this.tile(id, {
         id,
-        price: s.pn === YOUR_BUILD && !got ? this.it(id).cost : null,
+        price: s.pn === YOUR_BUILD && !got ? price(id) : null,
         vsIds: (vs || []).join(' '),
         got: got + '',
         o: got ? 0.28 : 1,
@@ -647,7 +660,15 @@ class App extends View.Component {
       tall,
       font: cols < 7 ? 19 : 16,
 
-      rows: rows.map((r) => ({ cost: r.cost, items: items(r) })),
+      rows: rows.map((r) => {
+        const tiles = items(r);
+        // A tier with different prices needs individual labels, not another row.
+        if (r.t && tiles.some((t) => price(t.id) !== r.cost)) {
+          tiles.forEach((t) => { t.price = price(t.id); });
+          return { cost: 'T' + r.t, items: tiles };
+        }
+        return { cost: r.cost, items: tiles };
+      }),
     };
   }
   renderVals() {
@@ -656,6 +677,7 @@ class App extends View.Component {
       cream = '#f1e4c8',
       wh = 'brightness(0) invert(.92)',
       bl = 'brightness(0)';
+    const price = this.prices(s.bought);
     const soul = (n) => (n || 0).toLocaleString('en-US') + ' souls';
     const NEED = [
       ['defense', 'Resist damage', /\b(resistance(?! shred)|defense|parry)\b/i],
@@ -765,14 +787,14 @@ class App extends View.Component {
     v.follow = {
       name: s.guide?.name || (s.pn === YOUR_BUILD ? 'Your build' : mh.builds[s.pn]?.n || 'Builds'),
       next: next && this.it(next).n,
-      price: next && this.it(next).cost,
+      price: next && price(next),
       done: !next,
       skip: s.build.length > 1 && (() => this.setState({ build: [s.build[1], next, ...s.build.slice(2)] })),
       undo: last && (() => this.undoBuy(last)),
     };
     v.follow.short = this.guideLabel(v.follow.name, 308);
-    v.advice = this.advice(s);
-    v.order = this.order(s, hits, v.advice);
+    v.advice = this.advice(s, price);
+    v.order = this.order(s, hits, v.advice, price);
     v.openBuild = () => this.push({ type: 'build' });
     v.openBuilds = () => this.push({ type: 'guides' });
     v.goItems = () => this.setState({ tab: 'items', stack: [] });
@@ -938,9 +960,14 @@ class App extends View.Component {
       }));
     }
     if (T === 'guides') {
+      const remainingCost = (ids) => {
+        const left = ids.filter((id) => !s.bought.includes(id));
+        const projected = this.prices([...s.bought, ...left]);
+        return left.reduce((sum, id) => sum + projected(id), 0);
+      };
       const row = (name, ids, active, pick) => ({
         name, short: this.guideLabel(name, 470), active: String(active),
-        price: soul(ids.reduce((sum, id) => sum + this.it(id).cost, 0)),
+        price: s.bought.length ? remainingCost(ids).toLocaleString('en-US') + ' left' : soul(remainingCost(ids)),
         items: ids.slice(0, 4).map((id) => this.tile(id)),
         use: () => this.apply({ ...pick(), stack: [], tab: 'match' }),
       });
@@ -1062,7 +1089,7 @@ class App extends View.Component {
         c: C[1],
         dk: C[2],
         kind: C[0] + ' · Tier ' + x.t,
-        cost: soul(x.cost),
+        cost: soul(price(id)),
         secs,
         acts: [
           ...(got || q >= 0 ? [{ n: 'Remove', cls: '', go: () => this.drop(id) }] : [{ n: 'Add to build', cls: 'pri', go: () => this.first(id) }]),
@@ -1071,7 +1098,8 @@ class App extends View.Component {
       };
     }
     if (T === 'build') {
-      const grp = (n, ids) => ({ n, cost: soul(ids.reduce((c, i) => c + (this.it(i).cost || 0), 0)), items: ids.map((i) => this.tile(i, { mark: null })) });
+      const projected = this.prices([...s.bought, ...s.build]);
+      const grp = (n, ids) => ({ n, cost: soul(ids.reduce((c, i) => c + projected(i), 0)), items: ids.map((i) => this.tile(i, { mark: null })) });
       const by = (a, b) => s.build.filter((i) => this.it(i).t >= a && this.it(i).t <= b);
       v.B = {
         groups: [

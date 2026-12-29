@@ -182,6 +182,28 @@ const server = http.createServer((q, r) => {
     await p.context().close();
   }
 
+  // A component is credited once, even when the upgrade is itself a component.
+  {
+    const p = await open(1080, 1740);
+    await p.tap('Haze'); await p.tap('Done');
+    await p.evaluate(() => {
+      const items = ['extra-spirit', 'improved-spirit', 'boundless-spirit'];
+      localStorage.setItem('deadlock-match-ready-v1', JSON.stringify({ v: 1, hero: 'haze', builds: { haze: { at: 1, items } } }));
+    });
+    await p.reload();
+    const buy = (id) => p.locator('[data-item="' + id + '"]').click();
+    await buy('extra-spirit');
+    assert.match(await p.locator('.next-buy').innerText(), /800/);
+    await buy('improved-spirit');
+    assert.match(await p.locator('.next-buy').innerText(), /4800/);
+    assert.match(await p.locator('[data-item="boundless-spirit"]').innerText(), /4800/);
+    await buy('boundless-spirit');
+    assert.equal(await p.locator('#spent').innerText(), '6,400');
+    await p.tap('Undo');
+    assert.equal(await p.locator('#spent').innerText(), '1,600');
+    await p.context().close();
+  }
+
   // With motion on: the splash plays and ends by itself, a hero from Heroes gets an introduction, an enemy does not
   {
     const ctx = await browser.newContext({ viewport: { width: 1080, height: 1790 } }), p = await ctx.newPage(), show = (k) => p.locator('.show.' + k);
