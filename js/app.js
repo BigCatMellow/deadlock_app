@@ -93,6 +93,7 @@ class App extends View.Component {
     );
     document.addEventListener('fullscreenchange', (this.onFull = () => this.forceUpdate()));
     this.after({});
+    FX.after(this.state, {}, null, this.state.fit.k, (id) => this.it(id).cost || 0);
     Show.splash();
   }
   componentWillUnmount() {
@@ -100,8 +101,12 @@ class App extends View.Component {
     removeEventListener('keydown', this.onKey);
     document.removeEventListener('fullscreenchange', this.onFull);
   }
-  componentDidUpdate(props, was) {
+  getSnapshotBeforeUpdate() {
+    return FX.before(this.state.fit.k);
+  }
+  componentDidUpdate(props, was, places) {
     this.after(was);
+    FX.after(this.state, was, places, this.state.fit.k, (id) => this.it(id).cost || 0);
   }
   after(was) {
     const s = this.state,
@@ -455,6 +460,8 @@ class App extends View.Component {
         vs = !got && against[id],
         face = vs ? Math.min(40, Math.floor((wide - 36 + 7 * (vs.length - 1)) / vs.length)) : 0;
       return this.tile(id, {
+        id,
+        vsIds: (vs || []).join(' '),
         got: got + '',
         o: got ? 0.28 : 1,
         c: want ? '#2b2926' : this.tint(id),
@@ -570,6 +577,8 @@ class App extends View.Component {
       const h = this.he(id);
       return {
         ...this.card(id),
+        banner: this.art('banners', id),
+        logo: `art/names/${id}.svg`,
         short: this.short(h),
         edge: this.shade(h.c, 0.8),
         wt: h.vs.plan,
@@ -668,7 +677,7 @@ class App extends View.Component {
         crew: [],
         ...o,
         cur: on ? 'page' : 'false',
-        bg: on ? cream : 'transparent',
+        bg: 'transparent', // the paper strip (fx.js) lies behind it
         fg: on ? '#191918' : '#c9c1b0',
         f: on ? bl : wh,
         go: id === 'more' ? () => this.setState({ menu: s.menu === 'more' ? null : 'more', stack: [] }) : go(id),
