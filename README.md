@@ -1,8 +1,32 @@
-# Deadlock Companion, app version
+# Deadlock Match App
 
-A match companion for **Deadlock**, laid out for a 1080×1920 monitor turned sideways, beside the game.
+The app for while you play **Deadlock**, laid out for a 1080×1920 monitor turned sideways, beside the game.
 Free, noncommercial and unofficial. The full site stays at
 [BigCatMellow/deadlock](https://github.com/BigCatMellow/deadlock).
+
+## All four tools
+
+Each tool works alone. Click a picture to open it.
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="https://bigcatmellow.github.io/deadlock_app/"><img src="docs/readme/tool-match.jpg" alt="The Match App, with a build and the enemy team"></a>
+<h3><a href="https://bigcatmellow.github.io/deadlock_app/">Match App: open</a></h3>
+<b>While you play.</b> It shows your build, what to buy next and what helps against the enemies. A web page.</td>
+<td width="50%" valign="top"><a href="https://bigcatmellow.github.io/deadlock/"><img src="docs/readme/tool-companion.jpg" alt="The home page of the Companion"></a>
+<h3><a href="https://bigcatmellow.github.io/deadlock/">Companion: open</a></h3>
+<b>Before a match.</b> Make builds, compare heroes and learn the game. A web page.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="https://bigcatmellow.github.io/deadlock/aim-coach/"><img src="docs/readme/tool-aim.jpg" alt="The first page of the Aim Trainer"></a>
+<h3><a href="https://bigcatmellow.github.io/deadlock/aim-coach/">Aim Trainer: open</a></h3>
+<b>Train your aim.</b> Short drills find your habits and help you set your sensitivity. A web page.</td>
+<td width="50%" valign="top"><a href="https://github.com/BigCatMellow/deadlock/releases/latest"><img src="docs/readme/tool-practice.jpg" alt="The Deadlock Practice window"></a>
+<h3><a href="https://github.com/BigCatMellow/deadlock/releases/latest">Deadlock Practice: download</a></h3>
+<b>Practice in the real game.</b> One skill at a time, against bots, on your own PC. A Windows app.</td>
+</tr>
+</table>
+
 
 ## Use it
 
