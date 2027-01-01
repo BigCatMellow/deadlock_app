@@ -31,8 +31,8 @@
     <div style="position:absolute;inset:auto 0 0;height:min(420px,58%);background:linear-gradient(transparent,#141413 92%)"></div>
     <x-if value="{{ notice }}"><span class="ready" role="status">{{ notice }}</span></x-if>
     <x-if value="{{ offer }}"><div class="ready themed" style="{{ offer.vars }}"><button class="btn pri" onclick="{{ offer.use }}">{{ offer.label }}</button><button class="btn" onclick="{{ offer.skip }}">Not now</button></div></x-if>
-    <button class="btn new" onclick="{{ newGame }}" style="position:absolute;top:24px;left:24px;height:64px;padding:0 24px;font-size:21px">New game</button>
-    <div style="position:absolute;top:24px;right:24px;display:flex;gap:12px">
+    <button class="btn new" onclick="{{ newGame }}" style="position:absolute;top:48px;left:24px;height:64px;padding:0 24px;font-size:21px">New game</button>
+    <div style="position:absolute;top:48px;right:24px;display:flex;gap:12px">
       <button class="btn" onclick="{{ openBuild }}" style="height:64px;padding:0 24px;background:#191918cc;font-size:21px;display:flex;align-items:center;gap:14px">Edit build<span id="spent" title="Souls spent"></span></button>
       <button class="btn" onclick="{{ openSearch }}" aria-label="Search" style="width:64px;height:64px;background:#191918cc;display:flex;align-items:center;justify-content:center"><span class="ui" style="width:30px;height:30px;background-position:{{ ic.search }}"></span></button>
       <button class="btn" onclick="{{ toggleMe }}" aria-label="Match menu" style="width:64px;height:64px;background:#191918cc;font-size:30px;line-height:1">⋯</button>
