@@ -167,7 +167,7 @@ nav{isolation:isolate}
 .plate{position:absolute;left:32px;right:32px;bottom:8px;display:flex;align-items:flex-end;justify-content:space-between;gap:24px}
 .app .who{display:flex;flex-direction:column;gap:14px}
 .plan-side{padding:0 32px;display:flex;flex-direction:column;gap:18px}
-.team{position:absolute;inset:0 0 124px;padding:24px 32px;display:flex;flex-direction:column;gap:16px}
+.team{position:absolute;inset:0 0 124px;padding:48px 32px 24px;display:flex;flex-direction:column;gap:16px}
 .team-half{display:flex;flex-direction:column;gap:16px}.team-half.grow{flex:1;min-height:0}
 .threats{height:176px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 .allies{height:200px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
