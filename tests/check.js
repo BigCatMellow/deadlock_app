@@ -87,8 +87,25 @@ const server = http.createServer((q, r) => {
   const before = await p.saved();
   await p.reload();
   assert.deepEqual(await p.saved(), before, 'match survives a reload');
-  await p.tap('Match menu'); await p.tap('New match');
-  assert.equal((await p.saved()).foes.length, 0);
+  // New game: a wrong press clears nothing; then your hero, the enemies and your team, with the picked ones lit up
+  await p.tap('New game'); await p.keyboard.press('Escape');
+  assert.deepEqual(await p.saved(), before, 'closing New game keeps the match');
+  await p.tap('New game'); await fits(p, 'new game hero');
+  assert.deepEqual(await p.locator('.tile.on').evaluateAll((l) => l.map((e) => e.ariaLabel)), ['Vyper']);
+  await p.tap('Haze');
+  s = await p.saved();
+  assert.deepEqual([s.hero, s.foes, s.allies, s.bought, s.outside], ['haze', [], ['haze'], [], []]);
+  for (const n of ['Seven', 'Ivy']) await p.tap(n);
+  await p.mouse.move(1, 1);
+  await p.waitForFunction(() => { const l = [...document.querySelectorAll('.tile.on .back')]; return l.length === 2 && l.every((e) => e.style.backgroundImage && getComputedStyle(e).opacity === '1'); });
+  await p.tap('Ivy'); await p.waitForFunction(() => document.querySelectorAll('[role=dialog] .back[data-in]').length === 2 && [...document.querySelectorAll('[role=dialog] .back')].filter((e) => getComputedStyle(e).opacity === '1').length <= 2);
+  await p.mouse.move(1, 1); await p.tap('Ivy'); await fits(p, 'new game enemies');
+  await p.tap('Next: your team'); await p.tap('Abrams'); await fits(p, 'new game team'); await p.tap('Done');
+  s = await p.saved();
+  assert.deepEqual([s.hero, s.foes, s.allies, s.tab], ['haze', ['seven', 'ivy'], ['haze', 'abrams'], 'match']);
+  await tiles.first().click(); await p.tap('New game'); await p.tap('Keep Haze');
+  s = await p.saved();
+  assert.deepEqual([s.hero, s.foes, s.allies, s.bought], ['haze', [], ['haze'], []]);
   await p.context().close();
 
   // Companion handoff: default on pick, then a live update with a purchase in progress.
@@ -161,7 +178,7 @@ const server = http.createServer((q, r) => {
     assert.equal((await p.saved()).build[0], 'healbane');
     await p.locator('[data-item="healbane"]').click();
     assert.match(await advice.innerText(), /Warp Stone/);
-    await p.tap('Match menu'); await p.tap('New match'); await p.tap('Done');
+    await p.tap('New game'); await p.tap('Keep Wraith'); await p.keyboard.press('Escape');
     assert.equal(await advice.count(), 0);
     await p.context().close();
   }
