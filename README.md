@@ -37,6 +37,8 @@ Each tool works alone. Click a picture to open it.
 
 It remembers your match in this browser. Right-click an item to add or remove it. Esc closes the top sheet.
 
+Team selection and purchases are manual. [Live mode research](docs/live-mode-research.md) covers possible data sources and a scoreboard recognition trial.
+
 ## What's where
 
 | Path | What |
