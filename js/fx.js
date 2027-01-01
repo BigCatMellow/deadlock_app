@@ -83,6 +83,7 @@ window.FX = (() => {
   };
   fx.after = (s, was, old, k, cost) => {
     strip(!was.tab);
+    all('.tile.on[data-hero]').forEach(behind); // picked heroes keep their scene
     const total = s.bought.reduce((n, id) => n + cost(id), 0);
     if (total !== spent || !document.getElementById('spent')?.textContent) count(total);
     const now = tiles(), onMatch = s.tab === 'match' && !s.stack.length;

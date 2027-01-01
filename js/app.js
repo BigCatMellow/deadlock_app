@@ -269,6 +269,20 @@ class App extends View.Component {
       allies: [id, ...s.allies.filter((x) => x !== s.hero && x !== id)].slice(0, 6),
     };
   }
+  // New game: pick your hero, then the enemies, then your team. Nothing is cleared until you pick your hero, so a wrong press costs nothing.
+  newGame(id) {
+    const s = this.state, pn = Math.max(0, s.pn), saved = s.guide ? s.guides[id]?.find((g) => g.name === s.guide.name) || s.guide : s.pn === YOUR_BUILD && s.ready[id];
+    this.apply({
+      ...(id !== s.hero ? this.play(id) : saved ? this.personal(id, saved, true) : { pn, build: this.plan(id, pn), notice: false }),
+      foes: [],
+      allies: [id],
+      dismissed: [],
+      bought: [],
+      outside: [],
+      tab: 'match',
+      stack: [{ type: 'pick', who: 'foes', fresh: true }],
+    });
+  }
   // Replay purchases in order. A consumed part cannot fund two upgrades.
   // For purchased items return what was paid, for others quote the current shop price.
   prices(order) {
@@ -917,6 +931,7 @@ class App extends View.Component {
     v.replay = () => Show.replay();
     v.closeMenu = () => this.setState({ menu: null });
     v.toggleMe = () => this.setState({ menu: 'me' });
+    v.newGame = () => this.push({ type: 'pick', who: 'me', fresh: true });
     v.openSearch = () => this.push({ type: 'search' });
     const mi = (n, ui, f, on) => ({ n, ui: ui === null ? null : this.up(ui), go: f, bg: on ? cream : 'transparent', fg: on ? '#191918' : '#e9dfcb' }),
       site = (hash) => () => {
@@ -942,22 +957,6 @@ class App extends View.Component {
         w: 400,
         cols: 1,
         items: [
-          mi('New match', 15, () =>
-            this.apply({
-              foes: [],
-              dismissed: [],
-              allies: [s.hero],
-              ...(s.guide
-                ? this.personal(s.hero, s.guides[s.hero]?.find((g) => g.name === s.guide.name) || s.guide, true)
-                : s.pn === YOUR_BUILD && s.ready[s.hero]
-                ? this.personal(s.hero, s.ready[s.hero], true)
-                : { pn: Math.max(0, s.pn), build: this.plan(s.hero, Math.max(0, s.pn)), notice: false }),
-              bought: [],
-              outside: [],
-              tab: 'match',
-              stack: [{ type: 'pick', who: 'foes' }],
-            }),
-          ),
           mi('Change hero', 14, () => this.push({ type: 'pick', who: 'me' })),
           mi('Change build', 12, v.openBuilds),
           mi('Clear purchases', 3, () => this.apply({ build: [...s.bought.filter((id) => !s.outside.includes(id)), ...s.build], bought: [], outside: [] })),
@@ -1161,21 +1160,30 @@ class App extends View.Component {
         ...(wide ? { w: 1800, cols: 11, rows: Math.ceil(this.D.heroes.length / 11) } : { cols: 7, rows: 7 }),
         x: !list,
         done: !!list,
-        title: w === 'foes' ? 'Enemies ' + list.length + ' / 6' : w === 'allies' ? 'Your team ' + list.length + ' / 6' : 'Choose a hero',
+        title:
+          (top.fresh ? { me: '1. ', foes: '2. ', allies: '3. ' }[w] : '') +
+          (w === 'foes' ? 'Enemies ' + list.length + ' / 6' : w === 'allies' ? 'Your team ' + list.length + ' / 6' : top.fresh ? 'Your hero' : 'Choose a hero'),
+        keep: top.fresh && w === 'me' ? { n: 'Keep ' + mh.name, go: () => this.newGame(s.hero) } : null,
+        next:
+          top.fresh && w === 'foes'
+            ? { n: 'Next: your team', go: () => this.setState({ stack: [{ type: 'pick', who: 'allies', fresh: true }] }) }
+            : { n: 'Done', go: v.back },
       });
       v.P = this.D.heroes.map((h) => {
         const n = list ? list.indexOf(h.id) : -1,
+          on = n >= 0 || (w === 'me' && !top.first && h.id === s.hero),
           off = (w === 'foes' ? s.allies : w === 'allies' ? s.foes : []).includes(h.id);
         return this.card(h.id, {
           o: off ? 0.2 : 1,
-          mark: n >= 0 ? n + 1 + '' : null,
-          ...(n >= 0 ? { ring: '5px #f1e4c8' } : {}),
+          mark: n >= 0 ? n + 1 + '' : on ? 'You' : null,
+          on: on ? 'on' : '',
           go: () => {
             if (list) {
               if (off || (w === 'allies' && h.id === s.hero) || (n < 0 && list.length > 5)) return;
               this.setState({ [w]: n >= 0 ? list.filter((x) => x !== h.id) : [...list, h.id] });
               return;
             }
+            if (top.fresh) return this.newGame(h.id);
             if (w === 'me' && top.first) return this.setState({ ...this.play(h.id), stack: [{ type: 'pick', who: 'foes' }] });
             if (w === 'me') return this.apply({ ...this.play(h.id), stack: [], tab: 'match' });
             this.setState({ stack: [...s.stack.slice(0, -2), { ...s.stack[s.stack.length - 2], [w]: h.id }] });

@@ -8,6 +8,7 @@ a{color:#f1e4c8}a:hover{color:#fff}
 .app .btn{background:#2b2926;border:1px solid #6d6759;border-radius:4px;text-align:center;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
 .app .btn:hover,.app .row:hover{background:#3a3732}
 .app .pri{background:#f1e4c8;color:#191918;border-color:#f1e4c8}.app .pri:hover{background:#fff}
+.app .new{background:#b01e28;color:#fff;border-color:#e2555c}.app .new:hover{background:#d3222a}
 .app .tile:hover{transform:translateY(-3px)}
 .it{background-image:url(../art/items.webp);background-size:1200% 1500%}
 .he{background-image:url(../art/heroes.webp);background-size:800% 600%}
@@ -56,7 +57,9 @@ a{color:#f1e4c8}a:hover{color:#fff}
 .still .banner .back{transform:none;transition:none}
 /* The same behind the heroes in the windows where you pick one: their cutout stands in front already */
 .tile:not(.banner)>.back{position:absolute;inset:0;opacity:0;transform:scale(1.12);filter:brightness(1.35) saturate(1.15);background-size:cover;background-position:50% 30%;transition:opacity .2s ease,transform .3s cubic-bezier(.16,.84,.3,1)}
-.tile:not(.banner):is(:hover,:focus-visible)>.back[data-in]{opacity:1;transform:none}
+.tile:not(.banner):is(:hover,:focus-visible,.on)>.back[data-in]{opacity:1;transform:none}
+/* A picked hero keeps that scene, and a cream edge, until you take them out */
+.tile.on::after{content:"";position:absolute;inset:0;border-radius:4px;box-shadow:inset 0 0 0 5px #f1e4c8;pointer-events:none}
 .still .tile:not(.banner)>.back{transform:none;transition:none}
 @media(prefers-reduced-motion:reduce){.tile:not(.banner)>.back{transform:none;transition:none}}
 @media(prefers-reduced-motion:reduce){.banner .back{transform:none;transition:none}}
@@ -117,7 +120,7 @@ nav{isolation:isolate}
 #slip{position:absolute;left:0;top:0;z-index:-1;pointer-events:none}#slip svg{display:block;overflow:visible}
 #slip .near{fill:#0008;transform:translate(0,3px)}#slip .edge{fill:#a8956c}#slip .face{fill:#f1e4c8}#slip .marks{fill:none;stroke:#a8956c;stroke-width:.8;opacity:.5;stroke-linecap:round}
 #spent{display:inline-block;color:#7fe0c4;font-weight:800;font-variant-numeric:tabular-nums}#spent:empty{display:none}
-.app .ready{position:absolute;top:24px;left:24px;display:flex;align-items:center;gap:10px;font-size:26px;font-weight:700}
+.app .ready{position:absolute;top:104px;left:24px;display:flex;align-items:center;gap:10px;font-size:26px;font-weight:700}
 .app .ready[role=status]{background:#191918eb;border-left:6px solid var(--c);padding:0 20px;line-height:64px;color:#f1e4c8}
 .app .ready .btn{height:64px;padding:0 20px;font-size:25px}
 .guide-bar,.next-buy,.app .guide-name,.app .guide-option{display:flex;align-items:center;gap:12px}
@@ -207,5 +210,3 @@ nav{isolation:isolate}
 .show.wide .figure{left:0;width:100%}
 .show.wide .name{height:200px}
 .show.wide .lock{left:0;width:100%}.show.wide .word{width:800px}
-/* A message about your build sits under the buttons */
-.wide .ready{top:104px}
