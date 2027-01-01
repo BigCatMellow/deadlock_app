@@ -87,13 +87,20 @@ class App extends View.Component {
       /* private window: still works, just not remembered */
     }
   }
-  // The layout is 1080 wide. It scales to the window; spare or missing height goes to the hero art.
+  // Upright, the layout is 1080 wide. It scales to the window; spare or missing height goes to the hero art.
+  // In a wide window the hero stands on the left (side) and everything else is on the right (css .wide).
   fit() {
     const w = innerWidth,
-      hh = innerHeight,
-      k = Math.min(w / 1080, hh / 1740),
+      hh = innerHeight;
+    if (w >= hh * 1.15) {
+      const W = Math.min(2800, Math.max(1800, Math.round((1180 * w) / hh))),
+        k = Math.min(w / W, hh / 1180),
+        h = Math.round(hh / k);
+      return { wide: true, cls: 'wide', k, w: W, h, side: Math.round(W * 0.37), x: Math.round((w - W * k) / 2), sheet: h - 40 };
+    }
+    const k = Math.min(w / 1080, hh / 1740),
       h = Math.min(2400, Math.round(hh / k));
-    return { k, h, x: Math.round((w - 1080 * k) / 2), sheet: h - 40 };
+    return { wide: false, cls: '', k, w: 1080, h, side: 1080, x: Math.round((w - 1080 * k) / 2), sheet: h - 40 };
   }
   componentDidMount() {
     addEventListener('resize', (this.onResize = () => this.setState({ fit: this.fit() })));
@@ -528,6 +535,13 @@ class App extends View.Component {
   }
   // Hero sheet: the whole figure stands in the space above the tabs. Wide, short figures sit higher so the name clears them.
   stand(h, sheet) {
+    if (this.state.fit.wide) {
+      // Beside the tabs: 720 wide, the whole height of the sheet.
+      const k = Math.min(680 / h.fig[0], 800 / h.fig[1]),
+        fw = Math.round(h.fig[0] * k),
+        fh = Math.round(h.fig[1] * k);
+      return { body: 790, fw, fh, fx: Math.round((720 - fw) / 2), fy: 150 + Math.round((800 - fh) * 0.4) };
+    }
     const body = Math.max(740, Math.min(790, Math.round(sheet * 0.43))),
       room = sheet - body - 212,
       k = Math.min(1000 / h.fig[0], (room - 30) / h.fig[1]),
@@ -591,15 +605,17 @@ class App extends View.Component {
         : [1, 2, 3, 4]
           .map((t) => ({ t, cost: [800, 1600, 3200, 6400][t - 1], ids: [...mine, ...extra].filter((id) => tier(id) === t) }))
           .filter((r) => r.ids.length);
-    const room = s.fit.h - 124 - 330 - 122 - 18 * 3 - 72 - 20 - (advice?.height || 0);
-    let cols = 5,
+    const room = s.fit.h - 124 - (s.fit.wide ? 42 : 330) - 122 - 18 * 3 - 72 - 20 - (advice?.height || 0),
+      across = s.fit.wide ? s.fit.w - s.fit.side - 64 - 96 : 920,
+      most = s.fit.wide ? 16 : 12;
+    let cols = s.fit.wide ? Math.ceil((across + 10) / 186) : 5,
       wide,
       tall;
     for (; ; cols++) {
-      wide = Math.floor((920 - 10 * (cols - 1)) / cols);
+      wide = Math.floor((across - 10 * (cols - 1)) / cols);
       tall = wide + 44;
       const lines = rows.reduce((n, r) => n + Math.ceil(r.ids.length / cols), 0);
-      if (cols === 12 || lines * (tall + 10) + rows.length * 4 <= room) break;
+      if (cols === most || lines * (tall + 10) + rows.length * 4 <= room) break;
     }
     const votes = {};
     (this.he(s.hero).builds || []).forEach((b) => b.items.forEach((id) => (votes[id] = (votes[id] || 0) + b.m)));
@@ -822,6 +838,15 @@ class App extends View.Component {
       edge: COL[c][1],
       pick: () => this.setState({ color: c }),
     }));
+    // Wide: as few cards in a row as the height allows, so they are as big as they can be.
+    v.itemCols = 7;
+    if (v.isItems && s.fit.wide) {
+      const counts = [1, 2, 3, 4].map((k) => this.shop.filter((x) => x.c === s.color && x.t === k).length);
+      const needs = (c) => counts.reduce((n, x) => n + Math.ceil(x / c) * ((s.fit.w - 130 - 10 * (c - 1)) / c + 50), 24);
+      while (v.itemCols < 20 && needs(v.itemCols) > s.fit.h - 124 - 24 - 14 - 68 - 90 - 24) v.itemCols++;
+    }
+    v.rosterCols = s.fit.wide ? (s.fit.w < 2000 ? 5 : 6) : 3;
+    v.rosterRows = s.fit.wide ? Math.ceil(this.D.heroes.length / v.rosterCols) : 15;
     v.tiers = v.isItems
       ? [1, 2, 3, 4].map((k) => ({
           t: k,
@@ -913,7 +938,7 @@ class App extends View.Component {
       };
     if (s.menu === 'me')
       v.menu = {
-        at: 'right:24px;top:100px',
+        at: `left:${s.fit.side - 442}px;top:100px`,
         w: 400,
         cols: 1,
         items: [
@@ -951,9 +976,10 @@ class App extends View.Component {
     v.back = () => this.setState({ stack: s.stack.slice(0, -1) });
     if (!top) return v;
     const sh = (v.sheet = { key: s.stack.length + top.type + (top.id || top.who || top.need || ''), h: 1880, c: cream, title: null, x: true, done: false });
-    const T = top.type;
+    const T = top.type,
+      wide = s.fit.wide;
     if (T === 'watch') {
-      Object.assign(sh, { watch: true, title: 'Watch out for', h: 128 + 258 * s.foes.length });
+      Object.assign(sh, { watch: true, title: 'Watch out for', w: wide && s.foes.length > 1 ? 1700 : 1080, h: 128 + 258 * Math.ceil(s.foes.length / (wide && s.foes.length > 1 ? 2 : 1)) });
       v.editEnemies = () => this.edit({ type: 'pick', who: 'foes' });
       v.watch = v.foes.slice(0, s.foes.length).map((f) => ({
         ...f, vars: this.theme(this.he(f.id)), ability: this.beat(f.id).watch[0],
@@ -988,7 +1014,7 @@ class App extends View.Component {
         foe = s.foes.includes(id),
         k = Math.min(s.abil, 3),
         a = h.ab[k] || { up: [], with: [] };
-      Object.assign(sh, { hero: true, c: h.c, cls: 'themed', vars: this.theme(h) });
+      Object.assign(sh, { hero: true, c: h.c, cls: 'themed hero-sheet', vars: this.theme(h), ...(wide ? { w: 1800, h: 1000 } : {}) });
       const tab = (n, view) => {
         const on = top.view === view;
         return { n, go: () => this.edit({ view }), cls: on ? 'hue' : '' };
@@ -1117,20 +1143,22 @@ class App extends View.Component {
         build: true,
         title: mh.name + ' build',
         c: m.c,
-        h: 96 + 130 + v.B.groups.reduce((n, g) => n + 58 + Math.ceil(g.items.length / 7) * 190, 0),
+        h: 96 + 130 + v.B.groups.reduce((n, g) => n + 58 + Math.ceil(g.items.length / (wide ? 12 : 7)) * 190, 0),
+        ...(wide ? { w: 1800, cols: 12 } : {}),
       });
     }
     if (T === 'grid') {
       const l = this.shop.filter((x) => hits(x, top.need)).sort((a, b) => a.t - b.t || a.c.localeCompare(b.c));
       v.G = l.map((x) => this.tile(x.id));
-      Object.assign(sh, { grid: true, title: needOf(top.need)[1], h: 96 + 30 + Math.ceil(l.length / 8) * 170 });
+      Object.assign(sh, { grid: true, title: needOf(top.need)[1], h: 96 + 30 + Math.ceil(l.length / (wide ? 14 : 8)) * 170, ...(wide ? { w: 1800, cols: 14 } : {}) });
     }
     if (T === 'pick') {
       const w = top.who,
         list = w === 'foes' ? s.foes : w === 'allies' ? s.allies : null;
       Object.assign(sh, {
         pick: true,
-        h: 1700,
+        h: wide ? 1137 : 1700,
+        ...(wide ? { w: 1800, cols: 11, rows: Math.ceil(this.D.heroes.length / 11) } : { cols: 7, rows: 7 }),
         x: !list,
         done: !!list,
         title: w === 'foes' ? 'Enemies ' + list.length + ' / 6' : w === 'allies' ? 'Your team ' + list.length + ' / 6' : 'Choose a hero',
@@ -1162,7 +1190,7 @@ class App extends View.Component {
         all = A.play.tips,
         firsts = all.filter((t, i) => all.findIndex((o) => o[0] === t[0]) === i),
         extra = all.filter((t) => !firsts.includes(t)).slice(0, 3);
-      Object.assign(sh, { cmp: true, title: 'Compare' });
+      Object.assign(sh, { cmp: true, title: 'Compare', ...(wide ? { cls: 'cmp-sheet', w: 1800, h: 1240 } : {}) });
       v.C = {
         body: 1140,
         sides: ['a', 'b'].map((w) => ({
@@ -1207,6 +1235,12 @@ class App extends View.Component {
         sw('Reduce motion', s.still, () => this.setState({ still: !s.still })),
       ];
     }
+    // A sheet taller than a wide window shrinks to fit. Upright it is as wide as the app and never shrinks.
+    sh.w ||= 1080;
+    sh.cols ||= T === 'grid' ? 8 : 7;
+    sh.k = wide ? Math.min(1, s.fit.sheet / (sh.h + 3)) : 1; // 3: its coloured top line
+    sh.max = Math.round(s.fit.sheet / sh.k);
+    sh.x0 = Math.round((s.fit.w - sh.w) / 2);
     sh.label = sh.title || (sh.hero ? v.H.name : v.I.n);
     return v;
   }

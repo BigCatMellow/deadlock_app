@@ -250,8 +250,11 @@ const server = http.createServer((q, r) => {
     }
     await p.context().close();
   };
-  await Promise.all([compare(), ...[[1080, 2337], [1080, 1920], [1080, 1740], [1080, 1640], [1920, 1080]].map(async ([w, h]) => {
+  await Promise.all([compare(), ...[[1080, 2337], [1080, 1920], [1080, 1740], [1080, 1640], [1920, 1080], [1250, 1050], [1250, 800], [2560, 1080]].map(async ([w, h]) => {
     const p = await open(w, h), at = `${w}x${h} `, close = () => p.keyboard.press('Escape');
+    const wide = w >= h * 1.15, every = h === 1740 || w === 1920; // every hero and item once upright and once wide
+    assert.equal(await p.locator('.app.wide').count(), wide ? 1 : 0, at + 'layout');
+    if (wide) assert(await p.evaluate(() => { const a = document.querySelector('.app').getBoundingClientRect(), s = document.querySelector('.stage').getBoundingClientRect(), n = document.querySelector('.who .nm').getBoundingClientRect(), o = document.querySelector('.order').getBoundingClientRect(); return a.width > innerWidth * 0.9 && s.right <= o.left && Math.abs((n.left + n.right) - (s.left + s.right)) < 4; }), at + 'hero left with the name centred, build right, window filled');
     assert(await p.evaluate(() => innerHeight - document.querySelector('.app').getBoundingClientRect().bottom) < 2, at + 'empty strip under the app');
     await p.tap('Wraith');
     for (const n of ['Haze', 'Seven', 'Ivy', 'Abrams', 'Lash', 'Vindicta']) await p.tap(n);
@@ -271,11 +274,11 @@ const server = http.createServer((q, r) => {
     await p.tap('More'); await p.tap('Settings'); await fits(p, at + 'settings'); await close();
     await p.tap('Heroes'); await p.tap('Filter'); await fits(p, at + 'filter'); await close();
     const heroes = await p.evaluate(() => DLDATA.heroes.map((x) => x.name));
-    if (h === 1740) for (const n of heroes) {
+    if (every) for (const n of heroes) {
       await p.locator('.app > div').first().getByRole('button', { name: n, exact: true }).click();
       for (const [i, t] of ['Abilities', 'Against', 'Builds'].entries()) if (n !== 'Wraith' || t !== 'Against') {
         await p.tap(t); await fits(p, `${at}hero ${n} ${t}`);
-        if (i === 0) assert.ok(await p.locator('.kit').evaluate((e) => e.querySelector('.plan').textContent && e.querySelectorAll('.combo .ab').length > 2 && e.scrollHeight <= e.clientHeight + 1 && [...e.children].every((c, j, all) => !j || c.getBoundingClientRect().top >= all[j - 1].getBoundingClientRect().bottom + 8 * innerWidth / 1080)), `${n}: plan and combo fit above the abilities`);
+        if (i === 0) assert.ok(await p.locator('.kit').evaluate((e) => e.querySelector('.plan').textContent && e.querySelectorAll('.combo .ab').length > 2 && e.scrollHeight <= e.clientHeight + 1 && [...e.children].every((c, j, all) => !j || c.getBoundingClientRect().top >= all[j - 1].getBoundingClientRect().bottom + 8 * document.querySelector('.app').getBoundingClientRect().width / document.querySelector('.app').offsetWidth)), `${n}: plan and combo fit above the abilities`);
         if (i === 0) for (const k of [1, 2, 3]) { await p.locator('[role=dialog] [aria-pressed]').nth(k).click(); await fits(p, `${at}hero ${n} ability ${k + 1}`); }
       }
       await close();
@@ -283,7 +286,7 @@ const server = http.createServer((q, r) => {
     await p.tap('Items');
     for (const c of ['Weapon', 'Vitality', 'Spirit']) {
       await p.tap(c); await fits(p, at + c);
-      if (h !== 1740) continue;
+      if (!every) continue;
       const items = p.locator('.app > div').first().locator('.tile[title]');
       for (let i = 0, n = await items.count(); i < n; i++) { const t = await items.nth(i).getAttribute('title'); await items.nth(i).click(); await fits(p, `${at}item ${t}`); await close(); }
     }

@@ -1,6 +1,7 @@
 # Deadlock Match App
 
 The app for while you play **Deadlock**, laid out for a 1080×1920 monitor turned sideways, beside the game.
+In a wide window the hero stands on the left and your build on the right.
 Free, noncommercial and unofficial. The full site stays at
 [BigCatMellow/deadlock](https://github.com/BigCatMellow/deadlock).
 
