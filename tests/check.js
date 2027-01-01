@@ -250,8 +250,9 @@ const server = http.createServer((q, r) => {
     }
     await p.context().close();
   };
-  await Promise.all([compare(), ...[[1080, 1920], [1080, 1740], [1080, 1640], [1920, 1080]].map(async ([w, h]) => {
+  await Promise.all([compare(), ...[[1080, 2337], [1080, 1920], [1080, 1740], [1080, 1640], [1920, 1080]].map(async ([w, h]) => {
     const p = await open(w, h), at = `${w}x${h} `, close = () => p.keyboard.press('Escape');
+    assert(await p.evaluate(() => innerHeight - document.querySelector('.app').getBoundingClientRect().bottom) < 2, at + 'empty strip under the app');
     await p.tap('Wraith');
     for (const n of ['Haze', 'Seven', 'Ivy', 'Abrams', 'Lash', 'Vindicta']) await p.tap(n);
     await fits(p, at + 'pick'); await p.tap('Done'); await fits(p, at + 'match');

@@ -92,7 +92,7 @@ class App extends View.Component {
     const w = innerWidth,
       hh = innerHeight,
       k = Math.min(w / 1080, hh / 1740),
-      h = Math.min(2100, Math.round(hh / k));
+      h = Math.min(2400, Math.round(hh / k));
     return { k, h, x: Math.round((w - 1080 * k) / 2), sheet: h - 40 };
   }
   componentDidMount() {
