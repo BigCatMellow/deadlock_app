@@ -62,7 +62,7 @@ a{color:#f1e4c8}a:hover{color:#fff}
 @media(prefers-reduced-motion:reduce){.banner .back{transform:none;transition:none}}
 
 /* The same pictures in front of each enemy on Team: the face is framed per hero, so they all line up */
-.face{position:relative;flex:none;width:350px;height:100%;overflow:hidden}
+.face{isolation:isolate;position:relative;flex:none;width:350px;height:100%;overflow:hidden}
 .face .pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:100% 40%}
 .face::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0009,#0005 45%,transparent 75%)}
 .face .logo{position:absolute;z-index:1;left:16px;top:26%;height:48%;max-width:45%;object-fit:contain;object-position:left center;filter:drop-shadow(0 2px 4px #000)}
@@ -92,7 +92,7 @@ a{color:#f1e4c8}a:hover{color:#fff}
 .app button:hover>.more{background:#fff}
 
 /* Startup splash and hero introduction (js/show.js moves the parts) */
-.show{position:fixed;top:0;width:1080px;transform-origin:0 0;overflow:hidden;cursor:pointer;z-index:9;font-family:'Bahnschrift SemiCondensed',Bahnschrift,'Roboto Condensed','Arial Narrow',system-ui,sans-serif}
+.show{position:fixed;top:0;transform-origin:0 0;overflow:hidden;cursor:pointer;z-index:9;font-family:'Bahnschrift SemiCondensed',Bahnschrift,'Roboto Condensed','Arial Narrow',system-ui,sans-serif}
 .show i,.show img{position:absolute;display:block}
 .show p{margin:0}
 .show .scrim,.show .ground,.show .shade{inset:0}
@@ -154,3 +154,58 @@ nav{isolation:isolate}
 .watch-copy strong{font-size:42px;color:#f1e4c8}
 .watch-icon{display:grid;place-items:center;width:112px;height:112px;border-radius:50%;background:var(--c)}
 .watch-icon .ab{width:80px;height:80px;filter:var(--icon)}
+
+/* The Match page: hero art on top, your build below */
+.match{position:absolute;inset:0 0 124px;display:flex;flex-direction:column;gap:18px}
+.stage{position:relative;flex:1 1 0;min-height:0;overflow:hidden}
+.stage .art{position:absolute;left:0;top:var(--off);width:1080px;height:1160px}
+.stage .art .back{position:absolute;left:0;top:0;width:1080px;height:1160px}
+.stage .figure{position:absolute;left:40px;top:60px;width:1000px;height:1100px;object-fit:contain;object-position:center bottom}
+.plate{position:absolute;left:32px;right:32px;bottom:8px;display:flex;align-items:flex-end;justify-content:space-between;gap:24px}
+.app .who{display:flex;flex-direction:column;gap:14px}
+.plan-side{padding:0 32px;display:flex;flex-direction:column;gap:18px}
+.team{position:absolute;inset:0 0 124px;padding:24px 32px;display:flex;flex-direction:column;gap:16px}
+.team-half{display:flex;flex-direction:column;gap:16px}.team-half.grow{flex:1;min-height:0}
+.threats{height:176px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.allies{height:200px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.hero-art{position:relative;flex:1;min-height:0;overflow:hidden}
+.hero-art .back{position:absolute;left:0;top:0;width:1080px;height:1160px}
+.hero-x{right:24px}
+.hero-tabs{flex:none;padding:18px 32px 0;display:flex;gap:10px}
+.cmp{flex:1;min-height:0;display:flex;flex-direction:column}
+.cmp-art{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.cmp-text{flex:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.cmp-fig{position:absolute;left:-111px;top:var(--top);width:1080px;height:1160px;transform:scale(.7037);transform-origin:0 0}.cmp-name{left:100px}
+.cmp-fig .back{position:absolute;left:0;top:0;width:1080px;height:1160px}
+.cmp-fig .figure{position:absolute;left:40px;top:60px;width:1000px;height:1100px;object-fit:contain;object-position:center bottom}
+
+/* A wide window (js/app.js fit): the hero stands on the left with the name centred below, everything else is on the right */
+.wide .match{flex-direction:row;gap:0}
+.wide .stage{flex:none;width:var(--side)}
+.wide .stage .art{inset:0;width:auto;height:auto}
+.wide .stage .art .back{width:100%;height:100%;object-fit:cover}
+.wide .stage .figure{left:20px;top:96px;width:calc(100% - 40px);height:calc(100% - 96px - 250px)}
+.wide .plate{bottom:24px;flex-direction:column;align-items:center;gap:20px}
+.wide .who{align-items:center}
+.wide .plan-side{flex:1;min-width:0;padding-top:24px}
+.wide .team{flex-direction:row;gap:32px}
+.wide .team-half{flex:1;min-width:0}
+.wide .threats{flex:1 1 176px;max-height:250px}.wide .allies{flex:2 1 200px;max-height:330px}
+.wide .watch-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(700px,1fr))}
+.wide .hero-sheet{display:grid!important;grid-template:auto auto 1fr/720px minmax(0,1fr)}
+.wide .hero-art{grid-row:1/4}
+.wide .hero-art .back{left:-180px}
+.wide .hero-x{right:auto;left:24px}
+.wide .cmp{display:grid;grid-template-columns:358px minmax(0,1fr) 358px;gap:4px}
+.wide .cmp-art{display:contents}
+.wide .cmp-art>:last-child{grid-column:3;grid-row:1}.wide .cmp-text{grid-column:2;grid-row:1}
+.wide .cmp-fig{inset:0;width:auto;height:auto;transform:none}
+.wide .cmp-fig .back{width:100%;height:100%;object-fit:cover}
+.wide .cmp-fig .figure{left:-201px;top:auto;bottom:150px;width:760px;height:836px}
+.wide .cmp-name{left:11px}.wide .more{left:153px;bottom:140px}
+/* The introduction and the startup splash in a wide window */
+.show.wide .figure{left:0;width:100%}
+.show.wide .name{height:200px}
+.show.wide .lock{left:0;width:100%}.show.wide .word{width:800px}
+/* A message about your build sits under the buttons */
+.wide .ready{top:104px}

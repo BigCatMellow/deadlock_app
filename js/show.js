@@ -33,9 +33,10 @@
     const el = document.createElement('div');
     el.className = 'show ' + kind;
     el.setAttribute('aria-hidden', 'true');
-    ['left', 'height', 'transform'].forEach((k) => {
+    ['left', 'width', 'height', 'transform'].forEach((k) => {
       el.style[k] = app.style[k];
     });
+    if (app.classList.contains('wide')) el.classList.add('wide');
     el.innerHTML = html;
     document.body.append(el);
     const me = (now = { el, total, timer: 0 });
@@ -116,8 +117,11 @@
       `<i class="scrim"></i><i class="ground"></i><img class="scene" src="${scene}" alt=""><img class="figure" src="${figure}" alt="">
       <div class="copy"><img class="name" src="${name}" alt=""><p class="tags">${h.gt.map((t) => `<b style="background:${h.c};color:${ink}">${t}</b>`).join('')}</p></div>`,
     );
-    const none = { clipPath: 'circle(0px at 540px 650px)' },
-      full = { clipPath: 'circle(1700px at 540px 650px)' };
+    const wide = me.el.classList.contains('wide'),
+      at = wide ? '50% 55%' : '540px 650px',
+      far = wide ? me.el.offsetWidth / 2 + 590 : 1130;
+    const none = { clipPath: `circle(0px at ${at})` },
+      full = { clipPath: `circle(1700px at ${at})` };
     const move = (v) => ({ transform: `translateX(${v}px)` });
     run(me, '.scrim', [
       [0, { opacity: 0 }, OUT],
@@ -128,11 +132,11 @@
       [x(1210), { opacity: 0 }],
     ]);
     run(me, '.figure', [
-      [0, move(-1130), OUT],
+      [0, move(-far), OUT],
       [600, move(0)],
       [x(760), move(0), 'cubic-bezier(.3,0,.35,1)'],
       [x(910), move(-38), 'cubic-bezier(.42,0,.68,.32)'],
-      [x(1210), move(1190)],
+      [x(1210), move(far + 60)],
     ]);
     run(me, '.ground', [
       [450, none, GROW],
